@@ -727,6 +727,122 @@ app.get('/api/v1/admin/enquiries', {
 });
 
 /* =========================================================================
+   9B. MOBILE-FRIENDLY PARTNER ADMIN PAGE (/admin)
+   ========================================================================= */
+app.get('/admin', async (_req, reply) => {
+  reply
+    .header(
+      'Content-Security-Policy',
+      "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
+    )
+    .type('text/html; charset=utf-8')
+    .send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Well Bengal · Partner Desk</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #091622; color: #F3EFE6; margin: 0; padding: 16px; }
+  h1 { font-size: 1.25rem; color: #C49E57; margin: 0 0 12px; }
+  .box { background: #0E1F2F; border: 1px solid rgba(255,255,255,0.12); padding: 14px; border-radius: 8px; margin-bottom: 14px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #C49E57; background: #091622; color: #fff; border-radius: 6px; font-size: 16px; margin-bottom: 10px; }
+  button, a.btn { display: inline-block; padding: 10px 14px; border: none; border-radius: 6px; font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
+  .gold { background: #C49E57; color: #091622; }
+  .dark { background: #1A3147; color: #F3EFE6; }
+  .red { background: #7F1D1D; color: #FEE2E2; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .card { background: #0E1F2F; border-left: 3px solid #C49E57; padding: 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5; }
+  .meta { color: #98AAB9; font-size: 0.8rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; text-transform: uppercase; background: #1A3147; color: #C49E57; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h1>Well Bengal · Database Viewer</h1>
+  <div id="loginBox" class="box">
+    <input id="keyInput" type="password" placeholder="Paste PARTNER_ADMIN_KEY" />
+    <button class="gold" style="width:100%" onclick="unlock()">Open Database</button>
+    <p id="err" style="color:#FCA5A5;font-size:0.85rem;margin:8px 0 0;"></p>
+  </div>
+
+  <div id="panel" style="display:none;">
+    <div class="tabs">
+      <button class="gold" onclick="loadData('bookings')">Bookings</button>
+      <button class="dark" onclick="loadData('enquiries')">Enquiries</button>
+      <button class="dark" onclick="loadData(currentTab)">Refresh</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+<script>
+  let adminKey = '';
+  let currentTab = 'bookings';
+
+  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  async function unlock() {
+    adminKey = document.getElementById('keyInput').value.trim();
+    document.getElementById('err').textContent = '';
+    const ok = await loadData('bookings');
+    if (ok) {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+    } else {
+      document.getElementById('err').textContent = 'Invalid PARTNER_ADMIN_KEY.';
+    }
+  }
+
+  async function loadData(tab) {
+    currentTab = tab;
+    const res = await fetch('/api/v1/admin/' + tab, {
+      headers: { Authorization: 'Bearer ' + adminKey }
+    });
+    if (!res.ok) return false;
+    const rows = await res.json();
+    const list = document.getElementById('list');
+
+    if (!rows.length) {
+      list.innerHTML = '<div class="box">No ' + tab + ' saved yet.</div>';
+      return true;
+    }
+
+    list.innerHTML = rows.map(r => tab === 'bookings' ? \`
+      <div class="card">
+        <div><strong>\${esc(r.refId)}</strong> · <span class="badge">\${esc(r.status)}</span></div>
+        <div><strong>\${esc(r.date)} at \${esc(r.time)}</strong> (\${esc(r.mode)})</div>
+        <div>Practice: \${esc(r.service)}</div>
+        <div>Client: \${esc(r.name)} · \${esc(r.phone)}</div>
+        <div class="meta">\${esc(r.email)} · \${esc(r.company)}</div>
+        <div class="actions">
+          <button class="gold" onclick="setStatus('\${esc(r.refId)}','confirmed')">Confirm</button>
+          <button class="red" onclick="setStatus('\${esc(r.refId)}','cancelled')">Cancel Slot</button>
+          <a class="btn dark" href="tel:\${esc(r.phone)}">Call</a>
+        </div>
+      </div>\` : \`
+      <div class="card">
+        <div><strong>\${esc(r.refId)}</strong> · \${esc(r.service)}</div>
+        <div>Client: \${esc(r.name)} · \${esc(r.phone)}</div>
+        <div class="meta">\${esc(r.email)} · \${esc(r.company)}</div>
+        <div style="margin-top:6px;">\${esc(r.message)}</div>
+      </div>\`
+    ).join('');
+    return true;
+  }
+
+  async function setStatus(refId, status) {
+    await fetch('/api/v1/admin/bookings/' + encodeURIComponent(refId), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminKey },
+      body: JSON.stringify({ status })
+    });
+    loadData('bookings');
+  }
+</script>
+</body>
+</html>`);
+});
+/* =========================================================================
    10. GRACEFUL SHUTDOWN & STARTUP
    ========================================================================= */
 for (const signal of ['SIGINT', 'SIGTERM']) {
