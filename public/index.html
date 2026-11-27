@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Well Bengal Consultancy Services | Management & Strategy Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #091622;
+      --navy-header: #08131E;
+      --navy-card: #0E1F2F;
+      --navy-border: rgba(255, 255, 255, 0.11);
+      --cream: #F3EFE6;
+      --cream-band: #ECE7DC;
+      --cream-card: #F8F5EE;
+      --cream-border: #DDD6C7;
+      --gold: #C49E57;
+      --gold-dark: #A58240;
+      --gold-hover: #D3AF68;
+      --text-dark: #13202C;
+      --text-muted-light: #55616E;
+      --text-light: #F3EFE6;
+      --text-muted-dark: #98AAB9;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--navy);
+      color: var(--text-dark);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Typography */
+    .serif { font-family: var(--font-serif); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 18px;
+    }
+    .bg-navy .eyebrow, .hero-home .eyebrow { color: var(--gold); }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 1px;
+      background-color: currentColor;
+    }
+
+    .breadcrumb {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 6vw, 3.35rem);
+      font-weight: 400;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .gold-italic { color: var(--gold); font-style: italic; }
+    .star-gold { color: var(--gold); }
+
+    /* Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Buttons (Sharp hairline luxury style matching recording) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 24px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      border-radius: 0;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+      text-align: center;
+    }
+    .btn-gold {
+      background-color: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+    .btn-gold:hover { background-color: var(--gold-hover); border-color: var(--gold-hover); }
+
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--text-light);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-outline-dark:hover { border-color: var(--gold); color: var(--gold); }
+
+    .btn-outline-light {
+      background: transparent;
+      color: var(--text-dark);
+      border-color: #C9C1B0;
+    }
+    .btn-outline-light:hover {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: var(--text-light);
+    }
+
+    .btn-dark {
+      background-color: var(--navy);
+      color: var(--text-light);
+      border-color: var(--navy);
+    }
+    .btn-dark:hover { background-color: #142B40; }
+
+    .btn-block { width: 100%; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(8, 19, 30, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(196, 158, 87, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--text-light);
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    .brand-sub {
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      margin-top: 3px;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+    .desktop-nav a {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      transition: color 0.2s;
+    }
+    .desktop-nav a:hover, .desktop-nav a.active { color: var(--gold); }
+
+    .menu-toggle {
+      background: transparent;
+      border: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .menu-toggle span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background-color: var(--text-light);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background-color: var(--navy-header);
+      border-bottom: 1px solid var(--navy-border);
+      padding: 18px 24px 26px;
+    }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer nav {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+    }
+    .mobile-drawer nav a {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .mobile-drawer nav a.active { color: var(--gold); }
+
+    /* Page Switching */
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    /* Backgrounds & Spacing */
+    .bg-navy { background-color: var(--navy); color: var(--text-light); }
+    .bg-cream { background-color: var(--cream); color: var(--text-dark); }
+    .bg-band { background-color: var(--cream-band); color: var(--text-dark); }
+    .section-pad { padding: 68px 0; }
+
+    /* Home Hero */
+    .hero-home {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(9, 22, 34, 0.72) 0%, rgba(9, 22, 34, 0.9) 75%, #091622 100%),
+        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      color: var(--text-light);
+      padding: 58px 0 46px;
+    }
+    .hero-home h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.85rem, 9.5vw, 4.6rem);
+      font-weight: 400;
+      line-height: 1.04;
+      max-width: 760px;
+      margin-bottom: 24px;
+    }
+    .hero-lead {
+      font-size: 1rem;
+      color: #C7D3DF;
+      max-width: 590px;
+      margin-bottom: 34px;
+      font-weight: 300;
+    }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    .hero-meta-strip {
+      border-top: 1px solid var(--navy-border);
+      padding-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .meta-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      margin-bottom: 5px;
+    }
+    .meta-value { font-size: 0.94rem; color: var(--text-light); }
+    /* Marquee */
+    .marquee-wrap {
+      background-color: #07111B;
+      border-top: 1px solid var(--navy-border);
+      border-bottom: 1px solid var(--navy-border);
+      overflow: hidden;
+      padding: 15px 0;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 30px;
+      animation: marquee 32s linear infinite;
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 30px;
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      white-space: nowrap;
+    }
+    .marquee-dot { color: var(--gold); font-size: 0.75rem; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* 2x2 Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border: 1px solid var(--cream-border);
+      background-color: var(--cream-card);
+      margin-bottom: 36px;
+    }
+    .stat-cell {
+      padding: 28px 22px;
+      border-right: 1px solid var(--cream-border);
+      border-bottom: 1px solid var(--cream-border);
+    }
+    .stat-cell:nth-child(2n) { border-right: none; }
+    .stat-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 6vw, 2.85rem);
+      color: var(--gold-dark);
+      line-height: 1.08;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--text-muted-light);
+      line-height: 1.45;
+    }
+     /* Editorial Photo Frame */
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      margin: 34px 0;
+      background-color: var(--navy);
+    }
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+    }
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      background-color: rgba(9, 22, 34, 0.93);
+      color: var(--text-light);
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 13px 18px;
+    }
+
+    /* Prose */
+    .prose p {
+      color: var(--text-muted-light);
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+      max-width: 680px;
+    }
+    .prose strong { color: var(--text-dark); font-weight: 600; }
+
+    /* Stacked / Grid Practice & Client Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid var(--cream-border);
+      background-color: var(--cream-card);
+      margin-top: 32px;
+    }
+    .practice-card {
+      padding: 34px 26px;
+      border-bottom: 1px solid var(--cream-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .practice-card:last-child { border-bottom: none; }
+    .card-num {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--gold-dark);
+      margin-bottom: 14px;
+    }
+    .practice-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.72rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .practice-card p {
+      color: var(--text-muted-light);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .diamond-list {
+      list-style: none;
+      border-top: 1px solid #E8E2D4;
+      padding-top: 18px;
+      margin-bottom: 22px;
+    }
+    .diamond-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #424E5B;
+      margin-bottom: 8px;
+    }
+    .diamond-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 3px;
+      color: var(--gold);
+      font-size: 0.68rem;
+    }
+
+    .card-link {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .card-link:hover { color: var(--navy); }
+
+    /* Numbered Rows (How We Work & Values) */
+    .numbered-list {
+      margin-top: 30px;
+      border-top: 1px solid var(--cream-border);
+    }
+    .numbered-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--cream-border);
+    }
+    .numbered-row .num {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--gold-dark);
+      padding-top: 5px;
+    }
+    .numbered-row h3 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+    .numbered-row p { color: var(--text-muted-light); font-size: 0.95rem; }
+    .numbered-row strong { color: var(--text-dark); font-weight: 600; }
+
+    /* Dark Cards */
+    .dark-card-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 32px;
+    }
+    .dark-card {
+      background-color: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      padding: 30px 26px;
+    }
+    .dark-card-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .dark-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+      color: var(--text-light);
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+    .dark-card p { color: var(--text-muted-dark); font-size: 0.95rem; }
+
+    .case-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 34px;
+      border-top: 1px solid var(--navy-border);
+      margin-top: 24px;
+      padding-top: 20px;
+    }
+    .case-metric-val {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .case-metric-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+      margin-top: 5px;
+    }
+
+    /* Featured Quote */
+    .featured-quote {
+      margin-top: 54px;
+      padding-top: 46px;
+      border-top: 1px solid var(--navy-border);
+      text-align: center;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .featured-quote blockquote {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 4.8vw, 2.1rem);
+      line-height: 1.38;
+      color: var(--text-light);
+      margin-bottom: 18px;
+    }
+    .featured-quote cite {
+      font-style: normal;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted-dark);
+    }
+
+    /* Deliverables */
+    .deliverable-item {
+      margin-bottom: 22px;
+      padding-left: 22px;
+      position: relative;
+    }
+    .deliverable-item::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 3px;
+      color: var(--gold);
+      font-size: 0.75rem;
+    }
+    .deliverable-item h4 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+    .deliverable-item p { font-size: 0.94rem; color: var(--text-muted-light); }
+    /* Contact Page */
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
+    .info-row {
+      display: flex;
+      gap: 16px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--cream-border);
+    }
+    .info-icon {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #D7CEBD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-dark);
+      flex-shrink: 0;
+    }
+    .info-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+    .hours-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.92rem; }
+    .hours-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid #E6E0D3;
+      color: var(--text-muted-light);
+    }
+    .hours-table tr:last-child td { border-bottom: none; }
+    .hours-table td:last-child { text-align: right; }
+    .hours-table tr.today-row td { color: var(--text-dark); font-weight: 600; }
+    .hours-table tr.today-row td:first-child { color: var(--gold-dark); }
+    .today-badge {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted-light);
+      font-weight: 500;
+      margin-left: 8px;
+    }
+
+    .consult-form-card {
+      background-color: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      padding: 34px 24px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted-light);
+      margin-bottom: 8px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #DDD6C7;
+      background-color: #EFECE4;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--gold); background-color: #FFFFFF; }
+    textarea.form-control { min-height: 112px; resize: vertical; }
+    .form-note { font-size: 0.82rem; color: var(--text-muted-light); margin-top: 14px; line-height: 1.55; }
+
+    .map-frame {
+      margin-top: 40px;
+      border: 1px solid var(--cream-border);
+      overflow: hidden;
+      height: 310px;
+      background-color: #E7E3D9;
+    }
+    .map-frame iframe { width: 100%; height: 100%; border: 0; }
+    /* Footer */
+    .site-footer {
+      background-color: #07111B;
+      color: var(--text-light);
+      padding: 60px 0 36px;
+      border-top: 1px solid var(--navy-border);
+    }
+    .footer-grid { display: grid; grid-template-columns: 1fr; gap: 36px; margin-bottom: 44px; }
+    .footer-heading {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.94rem;
+      color: var(--text-muted-dark);
+    }
+    .footer-links a:hover { color: var(--text-light); }
+    .footer-bottom {
+      border-top: 1px solid var(--navy-border);
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted-dark);
+    }
+
+    /* ============================================================
+       SCRIPTED AI AGENT WIDGET (Well Bengal Concierge)
+       ============================================================ */
+    .ai-launcher {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--navy);
+      color: var(--text-light);
+      border: 1px solid var(--gold);
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .ai-launcher:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48); }
+    .ai-launcher-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+    .ai-launcher-label {
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .ai-widget {
+      position: fixed;
+      right: 18px;
+      bottom: 78px;
+      width: min(410px, calc(100vw - 24px));
+      height: min(610px, calc(100vh - 102px));
+      background-color: var(--cream);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    .ai-widget.open { display: flex; animation: slideUp 0.22s ease; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-header {
+      background-color: var(--navy);
+      color: var(--text-light);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(196, 158, 87, 0.35);
+    }
+    .ai-header-left { display: flex; align-items: center; gap: 11px; }
+    .ai-avatar {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+    .ai-title { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.1; }
+    .ai-subtitle { font-size: 0.66rem; color: var(--text-muted-dark); letter-spacing: 0.06em; }
+    .ai-header-actions { display: flex; align-items: center; gap: 6px; }
+    .ai-icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-light);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ai-icon-btn:hover { background: rgba(196, 158, 87, 0.25); color: var(--gold); }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-color: var(--cream);
+    }
+    .ai-msg {
+      max-width: 89%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.87rem;
+      line-height: 1.52;
+      word-wrap: break-word;
+    }
+    .ai-msg.bot {
+      align-self: flex-start;
+      background-color: #FFFFFF;
+      color: var(--text-dark);
+      border: 1px solid var(--cream-border);
+      border-bottom-left-radius: 2px;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      background-color: var(--navy);
+      color: var(--text-light);
+      border-bottom-right-radius: 2px;
+    }
+    .ai-msg ul { margin: 6px 0 6px 16px; }
+    .ai-msg li { margin-bottom: 4px; }
+
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .ai-chip {
+      background-color: #F4EFE3;
+      border: 1px solid #C8BA99;
+      color: var(--navy);
+      font-size: 0.75rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: all 0.16s;
+    }
+    .ai-chip:hover { background-color: var(--navy); color: var(--gold); border-color: var(--navy); }
+    .ai-chip.primary {
+      background-color: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .ai-booking-card {
+      background-color: #FAF7EF;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 0.83rem;
+      line-height: 1.6;
+    }
+    .ai-action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ai-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      border-radius: 5px;
+      border: 1px solid var(--navy);
+      background-color: var(--navy);
+      color: var(--text-light);
+    }
+    .ai-mini-btn.gold { background-color: var(--gold); border-color: var(--gold); color: var(--navy); }
+
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing-dots span {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--gold-dark);
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .ai-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 11px;
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--cream-border);
+    }
+    .ai-input-bar input {
+      flex: 1;
+      border: 1px solid var(--cream-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.87rem;
+      outline: none;
+      font-family: var(--font-sans);
+    }
+    .ai-input-bar input:focus { border-color: var(--gold); }
+    .ai-send-btn {
+      background-color: var(--navy);
+      color: var(--gold);
+      border: none;
+      border-radius: 6px;
+      padding: 0 15px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .ai-send-btn:hover { background-color: #152D44; }
+    /* Desktop Breakpoint */
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .menu-toggle { display: none; }
+      .hero-actions { flex-direction: row; }
+      .hero-meta-strip { grid-template-columns: repeat(3, 1fr); }
+
+      .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .card-grid.cols-2 .practice-card { border-right: 1px solid var(--cream-border); }
+      .card-grid.cols-2 .practice-card:nth-child(2n) { border-right: none; }
+      .card-grid.cols-2 .practice-card:nth-last-child(-n+2) { border-bottom: none; }
+
+      .dark-card-stack.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr 1.1fr; align-items: start; }
+      .footer-grid { grid-template-columns: 1.4fr 1fr 0.9fr 1.2fr; }
+      .footer-bottom { flex-direction: row; justify-content: space-between; }
+      .photo-frame img { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+<!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" onclick="navigateTo('home')">
+        <div class="brand-mark">WB</div>
+        <div class="brand-text">
+          <span class="brand-name">Well Bengal</span>
+          <span class="brand-sub">Consultancy Services</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <a href="#home" data-nav="home" class="active" onclick="navigateTo('home'); return false;">Home</a>
+        <a href="#services" data-nav="services" onclick="navigateTo('services'); return false;">Services</a>
+        <a href="#approach" data-nav="approach" onclick="navigateTo('approach'); return false;">Our Approach</a>
+        <a href="#about" data-nav="about" onclick="navigateTo('about'); return false;">About Us</a>
+        <a href="#contact" data-nav="contact" onclick="navigateTo('contact'); return false;">Contact</a>
+        <button class="btn btn-gold" style="padding: 10px 16px;" onclick="openAgentForBooking()">Book a Call</button>
+      </nav>
+
+      <button class="menu-toggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <nav>
+        <a href="#home" data-nav="home" class="active" onclick="navigateTo('home'); return false;">Home</a>
+        <a href="#services" data-nav="services" onclick="navigateTo('services'); return false;">Services</a>
+        <a href="#approach" data-nav="approach" onclick="navigateTo('approach'); return false;">Our Approach</a>
+        <a href="#about" data-nav="about" onclick="navigateTo('about'); return false;">About Us</a>
+        <a href="#contact" data-nav="contact" onclick="navigateTo('contact'); return false;">Contact</a>
+      </nav>
+      <button class="btn btn-gold btn-block" onclick="toggleMobileMenu(); openAgentForBooking();">
+        Schedule a Discovery Call &rarr;
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <main id="page-home" class="page-view active">
+    <section class="hero-home">
+      <div class="container">
+        <div class="eyebrow">Bhadreswar &middot; West Bengal</div>
+        <h1>Turning complex challenges into <span class="gold-italic">measurable growth.</span></h1>
+        <p class="hero-lead">
+          We partner with ambitious leaders across West Bengal and eastern India to unlock operational efficiency, navigate digital transformation, and scale revenue sustainably.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-gold" onclick="openAgentForBooking()">Schedule a Discovery Call &rarr;</button>
+          <button class="btn btn-outline-dark" onclick="navigateTo('services')">Explore Services</button>
+        </div>
+
+        <div class="hero-meta-strip">
+          <div>
+            <div class="meta-label">Rated</div>
+            <div class="meta-value">5.0 <span class="star-gold">&#9733;</span> from 9 Google reviews</div>
+          </div>
+          <div>
+            <div class="meta-label">Office</div>
+            <div class="meta-value">K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club</div>
+          </div>
+          <div>
+            <div class="meta-label">Hours</div>
+            <div class="meta-value">Mon–Fri 10:30–20:30 &middot; Sat 10:30–18:00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice Marquee -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">Corporate Strategy <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Digital &amp; AI Transformation <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Operational Excellence <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">M&amp;A &amp; Due Diligence <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Change Management <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Financial Restructuring <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Corporate Strategy <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Digital &amp; AI Transformation <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Operational Excellence <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">M&amp;A &amp; Due Diligence <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Change Management <span class="marquee-dot">&bull;</span></span>
+        <span class="marquee-item">Financial Restructuring <span class="marquee-dot">&bull;</span></span>
+      </div>
+    </div>
+
+    <!-- Stats + Who We Are -->
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="stats-grid reveal">
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-prefix="+" data-target="240" data-suffix="%">+240%</span></div>
+            <div class="stat-label">Average Client ROI</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="12" data-suffix="+">12+</span></div>
+            <div class="stat-label">Enterprise Projects</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="96" data-suffix="%">96%</span></div>
+            <div class="stat-label">Client Retention</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="5.0" data-decimals="1">5.0</span> <span class="star-gold">&#9733;</span></div>
+            <div class="stat-label">Google Rating</div>
+          </div>
+        </div>
+
+        <div class="photo-frame reveal">
+          <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=80" alt="Modern glass skyscraper facade" />
+          <div class="photo-caption">Advisory that stays to execute</div>
+        </div>
+
+        <div class="reveal" style="margin-top: 46px;">
+          <div class="eyebrow">Who We Are</div>
+          <h2 class="section-title">A local firm with an operator's mindset.</h2>
+          <div class="prose">
+            <p>Well Bengal Consultancy Services was built on a simple observation: most advisory work stops at the slide deck. Ours doesn't.</p>
+            <p>We are a management and strategy consultancy based in Bhadreswar, working with founders, family businesses and mid-market enterprises across Hooghly, Kolkata and the wider eastern region. Our specialists embed with your team — sitting in your reviews, reading your numbers, and staying until the change actually holds.</p>
+            <p>That means fewer, deeper engagements. Clear KPIs agreed up front. And a handover that leaves your own people able to run what we built together.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:28px;">
+            <button class="btn btn-outline-light" onclick="navigateTo('about')">About the Firm &rarr;</button>
+            <button class="btn btn-outline-light" onclick="navigateTo('approach')">How We Work</button>
+          </div>
+        </div>
+      </div>
+    </section>
+<!-- Core Capabilities -->
+    <section class="bg-band section-pad" style="border-top: 1px solid var(--cream-border);">
+      <div class="container">
+        <div class="eyebrow">Core Capabilities</div>
+        <h2 class="section-title">Six practices.<br />One accountable team.</h2>
+        <button class="btn btn-outline-light" onclick="navigateTo('services')">All Services &rarr;</button>
+
+        <div class="card-grid cols-2">
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">01</div>
+              <h3>Corporate Strategy</h3>
+              <p>Market entry planning, competitive positioning and long-term roadmaps designed to capture share — not just describe it.</p>
+              <ul class="diamond-list">
+                <li>Market entry &amp; expansion</li>
+                <li>Competitive positioning</li>
+                <li>Portfolio &amp; growth strategy</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about Corporate Strategy')">Learn More &rarr;</button>
+          </article>
+
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">02</div>
+              <h3>Digital &amp; AI Transformation</h3>
+              <p>Modernise legacy architecture, automate workflows and deploy practical AI that improves margins rather than headlines.</p>
+              <ul class="diamond-list">
+                <li>Enterprise AI deployment</li>
+                <li>Legacy cloud migration</li>
+                <li>Workflow automation (RPA)</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about Digital & AI Transformation')">Learn More &rarr;</button>
+          </article>
+
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">03</div>
+              <h3>Operational Excellence</h3>
+              <p>Eliminate bottlenecks across procurement, logistics and internal workflows to release capital you already own.</p>
+              <ul class="diamond-list">
+                <li>Supply chain resilience</li>
+                <li>Lean process re-engineering</li>
+                <li>Strategic procurement</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about Operational Excellence')">Learn More &rarr;</button>
+          </article>
+
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">04</div>
+              <h3>M&amp;A &amp; Due Diligence</h3>
+              <p>End-to-end transaction support, commercial valuation and post-merger integration that protects the thesis.</p>
+              <ul class="diamond-list">
+                <li>Commercial due diligence</li>
+                <li>Valuation &amp; synergy modelling</li>
+                <li>Post-merger integration</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about M&A & Due Diligence')">Learn More &rarr;</button>
+          </article>
+
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">05</div>
+              <h3>Change Management</h3>
+              <p>Align leadership, restructure teams and build the habits that make a transformation survive its launch.</p>
+              <ul class="diamond-list">
+                <li>Organisational design</li>
+                <li>Executive alignment</li>
+                <li>Upskilling &amp; adoption</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about Change Management')">Learn More &rarr;</button>
+          </article>
+
+          <article class="practice-card reveal">
+            <div>
+              <div class="card-num">06</div>
+              <h3>Financial Restructuring</h3>
+              <p>Cash flow stabilisation, pricing optimisation and capital allocation for a balance sheet that can take a shock.</p>
+              <ul class="diamond-list">
+                <li>Working capital &amp; liquidity</li>
+                <li>Pricing &amp; margin architecture</li>
+                <li>Debt &amp; capital advisory</li>
+              </ul>
+            </div>
+            <button class="card-link" onclick="askAgentAbout('Tell me about Financial Restructuring')">Learn More &rarr;</button>
+          </article>
+        </div>
+      </div>
+    </section>
+<!-- How We Work Preview -->
+    <section class="bg-cream section-pad" style="border-top: 1px solid var(--cream-border);">
+      <div class="container">
+        <div class="eyebrow">How We Work</div>
+        <h2 class="section-title">From diagnosis to execution.</h2>
+        <p style="color: var(--text-muted-light); max-width: 560px;">Four stages, each with a defined output you can hold us to.</p>
+
+        <div class="numbered-list">
+          <div class="numbered-row reveal">
+            <div class="num">01</div>
+            <div>
+              <h3>Audit &amp; Discovery</h3>
+              <p>Deep-dive analysis into your financial data, market position and operational bottlenecks — usually two to three weeks on site.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">02</div>
+            <div>
+              <h3>Strategic Blueprint</h3>
+              <p>Co-designing a prioritised action plan with clear KPIs, timelines and resource allocation, signed off by your leadership.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">03</div>
+            <div>
+              <h3>Hands-On Execution</h3>
+              <p>Working side by side with your stakeholders to implement changes and overcome the friction that kills most plans.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">04</div>
+            <div>
+              <h3>Scale &amp; Handover</h3>
+              <p>Training internal leaders and setting up automated reporting so the results outlast the engagement.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 34px;">
+          <button class="btn btn-outline-light" onclick="navigateTo('approach')">Read the Full Method &rarr;</button>
+        </div>
+      </div>
+    </section>
+<!-- Proven Impact -->
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="eyebrow">Proven Impact</div>
+        <h2 class="section-title">Recent client transformations.</h2>
+
+        <div class="dark-card-stack cols-2">
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Fintech &middot; Series C</div>
+            <h3>Go-to-market rebuild for a B2B payments platform</h3>
+            <p>Redesigned the go-to-market strategy and restructured regional sales pods, reaching profitability eight months ahead of schedule.</p>
+            <div class="case-metrics">
+              <div>
+                <div class="case-metric-val">$28M</div>
+                <div class="case-metric-label">New ARR Added</div>
+              </div>
+              <div>
+                <div class="case-metric-val">6 mo</div>
+                <div class="case-metric-label">Time to Execution</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Manufacturing &middot; Enterprise</div>
+            <h3>Consolidating 14 legacy ERP systems</h3>
+            <p>Unified 14 legacy ERP databases into a single cloud pipeline with predictive demand forecasting across 40+ distribution hubs.</p>
+            <div class="case-metrics">
+              <div>
+                <div class="case-metric-val">22%</div>
+                <div class="case-metric-label">Lower Holding Costs</div>
+              </div>
+              <div>
+                <div class="case-metric-val">99.4%</div>
+                <div class="case-metric-label">Fulfilment Accuracy</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="featured-quote reveal">
+          <blockquote>
+            &ldquo;The bestttttt consultancy service you can contact if you face any problem in your business. Will 100% suggest this consultancy to any <span class="gold-italic">entrepreneur.</span>&rdquo;
+          </blockquote>
+          <cite>Tiyasha Sadhu &middot; Google Review</cite>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next Step CTA -->
+    <section class="bg-navy section-pad" style="border-top: 1px solid var(--navy-border);">
+      <div class="container" style="max-width: 780px;">
+        <div class="eyebrow">Next Step</div>
+        <h2 class="section-title">Ready to discuss your next move?</h2>
+        <p style="color: var(--text-muted-dark); margin-bottom: 30px;">
+          Schedule a confidential, no-obligation consultation with a senior partner. We will tell you honestly whether we are the right firm for the problem.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:440px;">
+          <button class="btn btn-gold btn-block" onclick="openAgentForBooking()">Request a Consultation &rarr;</button>
+          <a class="btn btn-outline-dark btn-block" href="tel:+918777685339">Call +91 87776 85339</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SERVICES PAGE ==================== -->
+  <main id="page-services" class="page-view">
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="breadcrumb">Home / Services</div>
+        <h1 class="section-title" style="font-size: clamp(2.5rem, 7vw, 3.8rem);">Six practices.<br />One accountable team.</h1>
+        <p style="color: var(--text-muted-dark); max-width: 620px;">
+          Every engagement is led by senior operators in West Bengal — scoped in writing up front, measured against real numbers, and handed over cleanly to your team.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-band section-pad">
+      <div class="container">
+        <div class="card-grid cols-2" style="margin-top: 0;">
+          <article class="practice-card">
+            <div>
+              <div class="card-num">01</div>
+              <h3>Corporate Strategy</h3>
+              <p>Market entry planning, competitive positioning and long-term roadmaps designed to capture share — not just describe it.</p>
+              <ul class="diamond-list">
+                <li>Market entry &amp; expansion</li>
+                <li>Competitive positioning</li>
+                <li>Portfolio &amp; growth strategy</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('Corporate Strategy')">Book Discovery Call &rarr;</button>
+          </article>
+
+          <article class="practice-card">
+            <div>
+              <div class="card-num">02</div>
+              <h3>Digital &amp; AI Transformation</h3>
+              <p>Modernise legacy architecture, automate workflows and deploy practical AI that improves margins rather than headlines.</p>
+              <ul class="diamond-list">
+                <li>Enterprise AI deployment</li>
+                <li>Legacy cloud migration</li>
+                <li>Workflow automation (RPA)</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('Digital & AI Transformation')">Book Discovery Call &rarr;</button>
+          </article>
+
+          <article class="practice-card">
+            <div>
+              <div class="card-num">03</div>
+              <h3>Operational Excellence</h3>
+              <p>Eliminate bottlenecks across procurement, logistics and internal workflows to release capital you already own.</p>
+              <ul class="diamond-list">
+                <li>Supply chain resilience</li>
+                <li>Lean process re-engineering</li>
+                <li>Strategic procurement</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('Operational Excellence')">Book Discovery Call &rarr;</button>
+          </article>
+
+          <article class="practice-card">
+            <div>
+              <div class="card-num">04</div>
+              <h3>M&amp;A &amp; Due Diligence</h3>
+              <p>End-to-end transaction support, commercial valuation and post-merger integration that protects the thesis.</p>
+              <ul class="diamond-list">
+                <li>Commercial due diligence</li>
+                <li>Valuation &amp; synergy modelling</li>
+                <li>Post-merger integration</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('M&A & Due Diligence')">Book Discovery Call &rarr;</button>
+          </article>
+
+          <article class="practice-card">
+            <div>
+              <div class="card-num">05</div>
+              <h3>Change Management</h3>
+              <p>Align leadership, restructure teams and build the habits that make a transformation survive its launch.</p>
+              <ul class="diamond-list">
+                <li>Organisational design</li>
+                <li>Executive alignment</li>
+                <li>Upskilling &amp; adoption</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('Change Management')">Book Discovery Call &rarr;</button>
+          </article>
+
+          <article class="practice-card">
+            <div>
+              <div class="card-num">06</div>
+              <h3>Financial Restructuring</h3>
+              <p>Cash flow stabilisation, pricing optimisation and capital allocation for a balance sheet that can take a shock.</p>
+              <ul class="diamond-list">
+                <li>Working capital &amp; liquidity</li>
+                <li>Pricing &amp; margin architecture</li>
+                <li>Debt &amp; capital advisory</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-light" onclick="openAgentForBooking('Financial Restructuring')">Book Discovery Call &rarr;</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+<!-- ==================== APPROACH PAGE ==================== -->
+  <main id="page-approach" class="page-view">
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="breadcrumb">Home / Approach</div>
+        <h1 class="section-title" style="font-size: clamp(2.5rem, 7vw, 3.8rem);">From diagnosis<br />to execution.</h1>
+        <p style="color: var(--text-muted-dark); max-width: 620px;">
+          Four stages, each with a defined output you can hold us to. We do not move to the next stage until the previous one has produced something real.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="eyebrow">The Method</div>
+        <h2 class="section-title">What actually happens, week by week.</h2>
+        <p style="color: var(--text-muted-light); max-width: 640px;">
+          Most consulting engagements fail in the gap between the recommendation and the change. Our method is built to close that gap.
+        </p>
+
+        <div class="numbered-list">
+          <div class="numbered-row reveal">
+            <div class="num">01</div>
+            <div>
+              <h3>Audit &amp; Discovery</h3>
+              <p>Deep-dive analysis into your financial data, market position and operational bottlenecks. We read the management accounts, walk the floor, and interview the people who actually run the process — not only the ones who report on it. <strong>Output:</strong> a written diagnostic with the three or four issues that matter most, and the evidence behind each.</p>
+            </div>
+          </div>
+
+          <div class="numbered-row reveal">
+            <div class="num">02</div>
+            <div>
+              <h3>Strategic Blueprint</h3>
+              <p>Co-designing a prioritised action plan with clear KPIs, timelines and resource allocation. This is a working session with your leadership, not a presentation to them — every action gets an owner and a date before we leave the room. <strong>Output:</strong> a signed-off blueprint with owners, dates and a measurement plan.</p>
+            </div>
+          </div>
+
+          <div class="numbered-row reveal">
+            <div class="num">03</div>
+            <div>
+              <h3>Hands-On Execution</h3>
+              <p>Working side by side with your stakeholders to implement changes and overcome friction. We sit in your operating reviews, chase the blockers with you, and adjust the plan when reality disagrees with it. <strong>Output:</strong> weekly progress against the blueprint, with variances explained.</p>
+            </div>
+          </div>
+
+          <div class="numbered-row reveal">
+            <div class="num">04</div>
+            <div>
+              <h3>Scale &amp; Handover</h3>
+              <p>Training internal leaders and setting up automated reporting to ensure lasting results. The engagement ends when your team can run the new process without us — and when the numbers are visible without a consultant in the room. <strong>Output:</strong> documented processes, trained owners, and a live reporting pack.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="eyebrow">Principles</div>
+        <h2 class="section-title">Five things we hold to.</h2>
+
+        <div class="dark-card-stack cols-2">
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">01 &middot; Honesty</div>
+            <h3>We will tell you if you don't need us</h3>
+            <p>If the problem is a pricing decision your board can make in a week, we say so. A short honest answer earns more trust than a long engagement.</p>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">02 &middot; Evidence</div>
+            <h3>Every claim has a number behind it</h3>
+            <p>No &ldquo;significant improvement&rdquo; without a baseline and a measurement. If we cannot measure it, we will not promise it.</p>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">03 &middot; Skin in the Game</div>
+            <h3>Part of our fee follows the result</h3>
+            <p>On transformation engagements we link a portion of fees to the milestones we agreed at kick-off. If the change doesn't land, we feel it too.</p>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">04 &middot; Confidentiality</div>
+            <h3>Your numbers stay yours</h3>
+            <p>We sign an NDA before the first data request, work on your systems where possible, and never name a client without written permission.</p>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">05 &middot; Handover</div>
+            <h3>We are trying to become unnecessary</h3>
+            <p>A good engagement leaves your team stronger than it found them. We build capability deliberately, not as an afterthought in the final week.</p>
+          </article>
+
+          <article class="dark-card reveal" style="border-color: rgba(196, 158, 87, 0.45);">
+            <div class="dark-card-tag">Typical Timeline</div>
+            <h3>Diagnostic in 2–4 weeks.<br />Transformation in 3–9 months.</h3>
+            <p>We will give you a realistic date range at the first meeting, and we will tell you what would have to be true for the shorter end of it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="eyebrow">What You Get</div>
+        <h2 class="section-title">Deliverables, not deliverables-shaped documents.</h2>
+        <p style="color: var(--text-muted-light); margin-bottom: 32px; max-width: 580px;">
+          Every engagement produces artefacts your team can use after we leave.
+        </p>
+
+        <div class="deliverable-item">
+          <h4>A written diagnostic</h4>
+          <p>The issues that matter, ranked, with the evidence for each.</p>
+        </div>
+        <div class="deliverable-item">
+          <h4>An owned action plan</h4>
+          <p>Every action with a named owner, a date and a measure.</p>
+        </div>
+        <div class="deliverable-item">
+          <h4>A live reporting pack</h4>
+          <p>Built in your own tools, so it keeps working without us.</p>
+        </div>
+        <div class="deliverable-item">
+          <h4>Trained internal owners</h4>
+          <p>Named people who can run the process next quarter.</p>
+        </div>
+
+        <div style="margin-top: 28px;">
+          <button class="btn btn-outline-light" onclick="openAgentForBooking()">Start a Conversation &rarr;</button>
+        </div>
+
+        <div class="photo-frame reveal">
+          <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=80" alt="Executive wooden desk with warm lamp and notebook" />
+          <div class="photo-caption">Documented &middot; Owned &middot; Measured</div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-navy section-pad">
+      <div class="container" style="max-width: 780px;">
+        <div class="eyebrow">Next Step</div>
+        <h2 class="section-title">See whether the method fits your problem.</h2>
+        <p style="color: var(--text-muted-dark); margin-bottom: 30px;">
+          A 30-minute call, no charge, no obligation. Bring one problem and we will tell you how we would approach it.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:440px;">
+          <button class="btn btn-gold btn-block" onclick="openAgentForBooking()">Request a Consultation &rarr;</button>
+          <a class="btn btn-outline-dark btn-block" href="tel:+918777685339">Call +91 87776 85339</a>
+        </div>
+      </div>
+    </section>
+  </main>
+<!-- ==================== ABOUT PAGE ==================== -->
+  <main id="page-about" class="page-view">
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="breadcrumb">Home / About</div>
+        <h1 class="section-title" style="font-size: clamp(2.5rem, 7vw, 3.8rem);">A Bengal firm,<br />built for Bengal business.</h1>
+        <p style="color: var(--text-muted-dark); max-width: 640px;">
+          We are based in Bhadreswar, on the Hooghly, and we work with the businesses around us — the manufacturers, traders, family firms and new-economy companies that make up this region's economy.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="eyebrow">Our Story</div>
+        <h2 class="section-title">Why we started.</h2>
+        <div class="prose">
+          <p>Well Bengal Consultancy Services exists because good businesses in this region were being underserved by advisory that didn't understand them.</p>
+          <p>The large firms serve the large clients. The very small ones serve whoever walks in. In between sits a wide band of serious businesses — a &#8377;20 crore manufacturer, a third-generation trading house, a founder-led services company — that need real strategic thinking but cannot justify a metro-firm retainer.</p>
+          <p>We built the firm for that band. Senior people on the work, fees that reflect the size of the business, and a method that ends in execution rather than a document. Our clients are mostly introduced by other clients, which we take as the only review that matters.</p>
+          <p>We are rated <strong>5.0 out of 5</strong> from 9 Google reviews, and we would rather keep that small number honest than chase a large one.</p>
+        </div>
+
+        <div class="photo-frame reveal">
+          <img src="https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=1400&q=80" alt="Boardroom table with warm lighting" />
+          <div class="photo-caption">Bhadreswar &middot; Hooghly</div>
+        </div>
+
+        <div class="stats-grid reveal">
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="5.0" data-decimals="1">5.0</span> <span class="star-gold">&#9733;</span></div>
+            <div class="stat-label">Google Rating</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="9">9</span></div>
+            <div class="stat-label">Verified Reviews</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="12" data-suffix="+">12+</span></div>
+            <div class="stat-label">Enterprise Projects</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num"><span class="count-up" data-target="96" data-suffix="%">96%</span></div>
+            <div class="stat-label">Client Retention</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-band section-pad" style="border-top: 1px solid var(--cream-border);">
+      <div class="container">
+        <div class="eyebrow">Who We Serve</div>
+        <h2 class="section-title">Clients we are built for.</h2>
+        <p style="color: var(--text-muted-light); max-width: 620px;">
+          We work across sectors, but the shape of the client is consistent: ambitious, owner-influenced, and at a point where the current way of working has stopped scaling.
+        </p>
+
+        <div class="card-grid cols-2">
+          <article class="practice-card reveal">
+            <div class="card-num">01</div>
+            <h3>Founder-led businesses</h3>
+            <p style="margin-bottom:0;">Companies past the startup stage where the founder is now the bottleneck, and the next step needs structure rather than more hours.</p>
+          </article>
+          <article class="practice-card reveal">
+            <div class="card-num">02</div>
+            <h3>Family enterprises</h3>
+            <p style="margin-bottom:0;">Second- and third-generation businesses navigating professionalisation, succession and the governance that comes with it.</p>
+          </article>
+          <article class="practice-card reveal">
+            <div class="card-num">03</div>
+            <h3>Mid-market manufacturers</h3>
+            <p style="margin-bottom:0;">Plants and processors in Hooghly and the wider industrial belt looking at cost, throughput, procurement and ERP consolidation.</p>
+          </article>
+          <article class="practice-card reveal">
+            <div class="card-num">04</div>
+            <h3>Trading &amp; distribution</h3>
+            <p style="margin-bottom:0;">Businesses whose margin lives in working capital and logistics — where a few points of inventory efficiency change the year.</p>
+          </article>
+          <article class="practice-card reveal">
+            <div class="card-num">05</div>
+            <h3>Services &amp; professional firms</h3>
+            <p style="margin-bottom:0;">Growing practices that need pricing architecture, delivery standardisation and a credible plan for the next tier of clients.</p>
+          </article>
+          <article class="practice-card reveal">
+            <div class="card-num">06</div>
+            <h3>New-economy companies</h3>
+            <p style="margin-bottom:0;">Technology and fintech businesses in Kolkata and beyond needing go-to-market rigour and a path to sustainable unit economics.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="eyebrow">What Clients Say</div>
+        <h2 class="section-title">In their words.</h2>
+
+        <div class="dark-card-stack cols-2">
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Google Review &middot; 5&#9733;</div>
+            <p style="color: var(--text-light); font-family: var(--font-serif); font-size: 1.32rem; line-height: 1.45; margin-bottom: 18px;">
+              &ldquo;The bestttttt consultancy service you can contact if you face any problem in your business. Will 100% suggest this consultancy to any entrepreneur.&rdquo;
+            </p>
+            <div style="font-size: 0.85rem; color: var(--text-muted-dark);">Tiyasha Sadhu</div>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Google Review &middot; 5&#9733;</div>
+            <p style="color: var(--text-light); font-family: var(--font-serif); font-size: 1.32rem; line-height: 1.45; margin-bottom: 18px;">
+              &ldquo;Have a good experience with this guys.&rdquo;
+            </p>
+            <div style="font-size: 0.85rem; color: var(--text-muted-dark);">Tapati Majumdar</div>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Google Review &middot; 5&#9733;</div>
+            <p style="color: var(--text-light); font-family: var(--font-serif); font-size: 1.32rem; line-height: 1.45; margin-bottom: 18px;">
+              &ldquo;Had a great experience with these guys.&rdquo;
+            </p>
+            <div style="font-size: 0.85rem; color: var(--text-muted-dark);">Anurag Roy</div>
+          </article>
+
+          <article class="dark-card reveal">
+            <div class="dark-card-tag">Verified on Google</div>
+            <h3>5.0 <span class="star-gold">&#9733;</span> from 9 reviews</h3>
+            <p style="margin-bottom: 22px;">Reviews are shown as written by clients on our Google Business Profile. We do not edit them.</p>
+            <a class="btn btn-outline-dark" target="_blank" rel="noopener" href="https://maps.google.com/?q=Well+Bengal+Consultancy+Services+K.G.R.S.+Path+Bhadreswar+West+Bengal+712124">See on Google Maps &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="eyebrow">Values</div>
+        <h2 class="section-title">How we behave.</h2>
+
+        <div class="numbered-list">
+          <div class="numbered-row reveal">
+            <div class="num">01</div>
+            <div>
+              <h3>Plain language</h3>
+              <p>If we cannot explain a recommendation to a busy owner in two minutes, it is not ready. Jargon is usually a sign that the thinking is incomplete.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">02</div>
+            <div>
+              <h3>Respect for the floor</h3>
+              <p>The people doing the work know more about the process than the people managing it. We listen to them first, and we never recommend a change that makes their job impossible.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">03</div>
+            <div>
+              <h3>Local accountability</h3>
+              <p>We are a fifteen-minute drive from most of our clients. If something goes wrong, we are in the room, not on a call from another city.</p>
+            </div>
+          </div>
+          <div class="numbered-row reveal">
+            <div class="num">04</div>
+            <div>
+              <h3>No surprises on fees</h3>
+              <p>Scope and fee are agreed in writing before work starts. If the scope has to change, we stop and re-agree it — we do not send a larger invoice at the end.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-navy section-pad">
+      <div class="container" style="max-width: 780px;">
+        <div class="eyebrow">Come and See Us</div>
+        <h2 class="section-title">The office is in Bhadreswar.</h2>
+        <p style="color: var(--text-muted-dark); margin-bottom: 30px;">
+          K.G.R.S. Path, just off Bhadreswar Station Road near Subrata Pally Club. Call ahead and we will keep the time free.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:440px;">
+          <a class="btn btn-gold btn-block" target="_blank" rel="noopener" href="https://maps.google.com/?q=Well+Bengal+Consultancy+Services+K.G.R.S.+Path+Bhadreswar+West+Bengal+712124">Get Directions &rarr;</a>
+          <a class="btn btn-outline-dark btn-block" href="tel:+918777685339">Call +91 87776 85339</a>
+        </div>
+      </div>
+    </section>
+  </main>
+<!-- ==================== CONTACT PAGE ==================== -->
+  <main id="page-contact" class="page-view">
+    <section class="bg-navy section-pad">
+      <div class="container">
+        <div class="breadcrumb">Home / Contact</div>
+        <h1 class="section-title" style="font-size: clamp(2.5rem, 7vw, 3.8rem);">Let's talk about<br />the problem.</h1>
+        <p style="color: var(--text-muted-dark); max-width: 620px;">
+          A confidential, no-obligation consultation with a senior partner. Tell us what is actually going on and we will tell you honestly whether we can help.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-cream section-pad">
+      <div class="container">
+        <div class="contact-grid">
+          <div>
+            <div class="eyebrow">Reach Us</div>
+            <h2 class="section-title">Direct lines.</h2>
+
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div>
+                <div class="meta-label" style="color: var(--text-muted-light);">Phone</div>
+                <a href="tel:+918777685339" style="font-size: 1.05rem; font-weight: 500;">+91 87776 85339</a>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <div class="meta-label" style="color: var(--text-muted-light);">Office</div>
+                <div>K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club, Bhadreswar, West Bengal 712124</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              </div>
+              <div style="width: 100%;">
+                <div class="meta-label" style="color: var(--text-muted-light);">Hours</div>
+                <table class="hours-table" id="hoursTable">
+                  <tr data-day="1"><td>Monday</td><td>10:30 – 20:30</td></tr>
+                  <tr data-day="2"><td>Tuesday</td><td>10:30 – 20:30</td></tr>
+                  <tr data-day="3"><td>Wednesday</td><td>10:30 – 20:30</td></tr>
+                  <tr data-day="4"><td>Thursday</td><td>10:30 – 20:30</td></tr>
+                  <tr data-day="5"><td>Friday</td><td>10:30 – 20:30</td></tr>
+                  <tr data-day="6"><td>Saturday</td><td>10:30 – 18:00</td></tr>
+                  <tr data-day="0"><td>Sunday</td><td>Closed</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="info-row" style="border-bottom: none;">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+              </div>
+              <div>
+                <div class="meta-label" style="color: var(--text-muted-light);">Confidentiality</div>
+                <div style="font-size: 0.94rem; color: var(--text-muted-light);">
+                  We sign an NDA before the first data request. Nothing you share in an enquiry is discussed outside the firm.
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:20px;">
+              <a class="btn btn-outline-light" target="_blank" rel="noopener" href="https://maps.google.com/?q=Well+Bengal+Consultancy+Services+K.G.R.S.+Path+Bhadreswar+West+Bengal+712124">Open in Google Maps &rarr;</a>
+              <a class="btn btn-outline-light" target="_blank" rel="noopener" href="https://wa.me/918777685339?text=Hello%20Well%20Bengal%20Consultancy%20Services%2C%20I%20would%20like%20to%20discuss%20a%20consultation.">WhatsApp Us</a>
+            </div>
+          </div>
+
+          <div class="consult-form-card">
+            <h3 class="serif" style="font-size: 2rem; font-weight: 500; margin-bottom: 6px;">Request a consultation</h3>
+            <p style="color: var(--text-muted-light); font-size: 0.92rem; margin-bottom: 24px;">A partner will respond within one business day.</p>
+
+            <form id="consultForm" onsubmit="submitConsultationForm(event)">
+              <div class="form-group">
+                <label for="cName">Full Name *</label>
+                <input id="cName" class="form-control" type="text" placeholder="Your name" required />
+              </div>
+              <div class="form-group">
+                <label for="cPhone">Phone *</label>
+                <input id="cPhone" class="form-control" type="tel" placeholder="+91" required />
+              </div>
+              <div class="form-group">
+                <label for="cEmail">Work Email *</label>
+                <input id="cEmail" class="form-control" type="email" placeholder="you@company.com" required />
+              </div>
+              <div class="form-group">
+                <label for="cCompany">Company</label>
+                <input id="cCompany" class="form-control" type="text" placeholder="Company name" />
+              </div>
+              <div class="form-group">
+                <label for="cArea">Area of Interest</label>
+                <select id="cArea" class="form-control">
+                  <option>Corporate Strategy</option>
+                  <option>Digital &amp; AI Transformation</option>
+                  <option>Operational Excellence</option>
+                  <option>M&amp;A &amp; Due Diligence</option>
+                  <option>Change Management</option>
+                  <option>Financial Restructuring</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cMessage">How Can We Help? *</label>
+                <textarea id="cMessage" class="form-control" placeholder="A few lines on the problem you are facing and what a good outcome would look like." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold btn-block">Send Enquiry via WhatsApp &rarr;</button>
+              <p class="form-note">
+                This form opens WhatsApp with your enquiry filled in — you press send there. Nothing is transmitted until you do, and no booking is confirmed until we reply.
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <div class="map-frame">
+          <iframe
+            title="Well Bengal Consultancy Services Map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Well+Bengal+Consultancy+Services,+K.G.R.S.+Path,+Bhadreswar+Station+Road,+Bhadreswar,+West+Bengal+712124&output=embed">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-navy section-pad">
+      <div class="container" style="max-width: 780px;">
+        <div class="eyebrow">Prefer to Talk?</div>
+        <h2 class="section-title">Call the office directly.</h2>
+        <p style="color: var(--text-muted-dark); margin-bottom: 30px;">
+          Mon–Fri 10:30–20:30, Sat 10:30–18:00. If we are with a client, leave a message and we will call back the same day.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:14px; max-width:440px;">
+          <a class="btn btn-gold btn-block" href="tel:+918777685339">Call +91 87776 85339 &rarr;</a>
+          <a class="btn btn-outline-dark btn-block" target="_blank" rel="noopener" href="https://wa.me/918777685339">Message on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+<!-- ==================== GLOBAL FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" onclick="navigateTo('home')" style="margin-bottom: 18px;">
+            <div class="brand-mark">WB</div>
+            <div class="brand-text">
+              <span class="brand-name">Well Bengal</span>
+              <span class="brand-sub">Consultancy Services</span>
+            </div>
+          </div>
+          <p style="color: var(--text-muted-dark); font-size: 0.92rem; max-width: 300px;">
+            Management and strategy consulting for ambitious businesses across West Bengal and eastern India.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Services</div>
+          <ul class="footer-links">
+            <li><a href="#services" onclick="navigateTo('services'); return false;">Corporate Strategy</a></li>
+            <li><a href="#services" onclick="navigateTo('services'); return false;">Digital &amp; AI</a></li>
+            <li><a href="#services" onclick="navigateTo('services'); return false;">Operational Excellence</a></li>
+            <li><a href="#services" onclick="navigateTo('services'); return false;">M&amp;A Advisory</a></li>
+            <li><a href="#services" onclick="navigateTo('services'); return false;">Change Management</a></li>
+            <li><a href="#services" onclick="navigateTo('services'); return false;">Financial Restructuring</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Firm</div>
+          <ul class="footer-links">
+            <li><a href="#about" onclick="navigateTo('about'); return false;">About us</a></li>
+            <li><a href="#approach" onclick="navigateTo('approach'); return false;">Our approach</a></li>
+            <li><a href="#contact" onclick="navigateTo('contact'); return false;">Contact</a></li>
+            <li><a href="tel:+918777685339">+91 87776 85339</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Office</div>
+          <p style="color: var(--text-muted-dark); font-size: 0.9rem; margin-bottom: 14px;">
+            K.G.R.S. Path, Bhadreswar Station Road,<br />
+            near Subrata Pally Club,<br />
+            Bhadreswar, West Bengal 712124
+          </p>
+          <p style="color: var(--text-muted-dark); font-size: 0.88rem;">
+            Mon–Fri 10:30–20:30<br />
+            Sat 10:30–18:00 &middot; Sun closed
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Well Bengal Consultancy Services. All rights reserved.</span>
+        <span>Bhadreswar &middot; Hooghly &middot; West Bengal</span>
+      </div>
+    </div>
+  </footer>
+<!-- ==================== SCRIPTED AI AGENT WIDGET ==================== -->
+  <button class="ai-launcher" id="aiLauncher" onclick="toggleAgent()" aria-label="Open Well Bengal AI Advisor">
+    <span class="ai-launcher-dot"></span>
+    <span class="ai-launcher-label">AI Advisor &middot; Book Call</span>
+  </button>
+
+  <aside class="ai-widget" id="aiWidget" aria-label="Well Bengal AI Assistant">
+    <div class="ai-header">
+      <div class="ai-header-left">
+        <div class="ai-avatar">WB</div>
+        <div>
+          <div class="ai-title">Well Bengal Advisor</div>
+          <div class="ai-subtitle">Website Q&amp;A &amp; Appointment Desk</div>
+        </div>
+      </div>
+      <div class="ai-header-actions">
+        <button class="ai-icon-btn" title="My Bookings" onclick="showSavedBookings()">&#128197;</button>
+        <button class="ai-icon-btn" title="Reset Chat" onclick="resetAgentChat()">&#8635;</button>
+        <button class="ai-icon-btn" title="Close" onclick="toggleAgent()">&times;</button>
+      </div>
+    </div>
+
+    <div class="ai-messages" id="aiMessages"></div>
+
+    <form class="ai-input-bar" onsubmit="handleUserSubmit(event)">
+      <input
+        type="text"
+        id="aiInput"
+        placeholder="Ask about services, fees, hours, or book..."
+        autocomplete="off"
+      />
+      <button type="submit" class="ai-send-btn">Send</button>
+    </form>
+  </aside>
+<!-- ==================== SITE LOGIC + SCRIPTED AI ENGINE ==================== -->
+  <script>
+    /* ---------- 1. NAVIGATION, REVEAL & COUNT-UP ANIMATIONS ---------- */
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId) || document.getElementById('page-home');
+      target.classList.add('active');
+
+      document.querySelectorAll('[data-nav]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-nav') === pageId);
+      });
+
+      document.getElementById('mobileDrawer').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      observeVisibleElements();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    }
+
+    function animateCountUp(el) {
+      if (el.dataset.animated) return;
+      el.dataset.animated = '1';
+      const target = parseFloat(el.dataset.target);
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const duration = 900;
+      const start = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        el.textContent = prefix + current.toFixed(decimals) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    let revealObserver = null;
+    function observeVisibleElements() {
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            entry.target.querySelectorAll('.count-up').forEach(animateCountUp);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.page-view.active .reveal').forEach(el => {
+        revealObserver.observe(el);
+      });
+    }
+    observeVisibleElements();
+
+    // Highlight current weekday in Contact Hours table
+    (function highlightToday() {
+      const today = new Date().getDay();
+      const row = document.querySelector(`#hoursTable tr[data-day="${today}"]`);
+      if (row) {
+        row.classList.add('today-row');
+        row.cells[0].innerHTML += ' <span class="today-badge">&middot; Today</span>';
+      }
+    })();
+
+    // Contact form -> WhatsApp pre-filled message
+    function submitConsultationForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const email = document.getElementById('cEmail').value.trim();
+      const company = document.getElementById('cCompany').value.trim() || 'Not specified';
+      const area = document.getElementById('cArea').value;
+      const msg = document.getElementById('cMessage').value.trim();
+
+      const text = [
+        'Hello Well Bengal Consultancy Services,',
+        '',
+        '*Consultation Enquiry*',
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        `Email: ${email}`,
+        `Company: ${company}`,
+        `Area of Interest: ${area}`,
+        `Details: ${msg}`
+      ].join('\n');
+
+      window.open(`https://wa.me/918777685339?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    /* ---------- 2. GROUNDED WEBSITE KNOWLEDGE BASE ---------- */
+    const SITE_DATA = {
+      firmName: "Well Bengal Consultancy Services",
+      phone: "+91 87776 85339",
+      whatsapp: "918777685339",
+      address: "K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club, Bhadreswar, West Bengal 712124",
+      mapsUrl: "https://maps.google.com/?q=Well+Bengal+Consultancy+Services+K.G.R.S.+Path+Bhadreswar+West+Bengal+712124",
+      services: [
+        "Corporate Strategy",
+        "Digital & AI Transformation",
+        "Operational Excellence",
+        "M&A & Due Diligence",
+        "Change Management",
+        "Financial Restructuring",
+        "Not sure yet — General Diagnostic"
+      ]
+    };
+
+    const QA_KB = [
+      {
+        keywords: ["corporate strategy", "market entry", "competitive positioning", "portfolio", "growth strategy", "roadmap", "capture share"],
+        reply: () => `<strong>01 &middot; Corporate Strategy</strong><br/>Market entry planning, competitive positioning and long-term roadmaps designed to capture share — not just describe it.<ul><li>Market entry &amp; expansion</li><li>Competitive positioning</li><li>Portfolio &amp; growth strategy</li></ul>Would you like to book a free 30-minute discovery call to discuss your strategy?`,
+        chips: [{ label: "Book Strategy Call", primary: true, action: () => startBookingFlow("Corporate Strategy") }, { label: "See All 6 Services", query: "What services do you offer?" }]
+      },
+      {
+        keywords: ["digital", "ai", "artificial intelligence", "cloud", "rpa", "automation", "erp", "legacy", "software", "tech"],
+        reply: () => `<strong>02 &middot; Digital &amp; AI Transformation</strong><br/>We modernise legacy architecture, automate workflows and deploy practical AI that improves margins rather than headlines.<ul><li>Enterprise AI deployment</li><li>Legacy cloud migration</li><li>Workflow automation (RPA)</li></ul><strong>Proven example:</strong> We consolidated <strong>14 legacy ERP systems</strong> into one cloud pipeline with predictive demand forecasting across <strong>40+ distribution hubs</strong>, delivering <strong>22% lower holding costs</strong> and <strong>99.4% fulfilment accuracy</strong>.`,
+        chips: [{ label: "Book Digital & AI Call", primary: true, action: () => startBookingFlow("Digital & AI Transformation") }, { label: "Our 4-Stage Method", query: "How does your 4-stage method work?" }]
+      },
+      {
+        keywords: ["operational", "operations", "supply chain", "lean", "procurement", "logistics", "bottleneck", "throughput", "inventory"],
+        reply: () => `<strong>03 &middot; Operational Excellence</strong><br/>We eliminate bottlenecks across procurement, logistics and internal workflows to release capital you already own.<ul><li>Supply chain resilience</li><li>Lean process re-engineering</li><li>Strategic procurement</li></ul>Ideal for mid-market manufacturers and trading/distribution firms looking at cost, throughput and working capital.`,
+        chips: [{ label: "Book Operations Call", primary: true, action: () => startBookingFlow("Operational Excellence") }, { label: "Typical Timeline", query: "How long does an engagement take?" }]
+      },
+      {
+        keywords: ["m&a", "merger", "acquisition", "due diligence", "valuation", "synergy", "post-merger", "transaction"],
+        reply: () => `<strong>04 &middot; M&amp;A &amp; Due Diligence</strong><br/>End-to-end transaction support, commercial valuation and post-merger integration that protects the thesis.<ul><li>Commercial due diligence</li><li>Valuation &amp; synergy modelling</li><li>Post-merger integration</li></ul>All discussions are strictly confidential — we sign an NDA before the first data request.`,
+        chips: [{ label: "Book M&A Call", primary: true, action: () => startBookingFlow("M&A & Due Diligence") }, { label: "NDA Policy", query: "Do you sign an NDA?" }]
+      },
+      {
+        keywords: ["change management", "organisational design", "organizational", "restructure team", "executive alignment", "upskilling", "adoption", "succession"],
+        reply: () => `<strong>05 &middot; Change Management</strong><br/>We align leadership, restructure teams and build the habits that make a transformation survive its launch.<ul><li>Organisational design</li><li>Executive alignment</li><li>Upskilling &amp; adoption</li></ul>`,
+        chips: [{ label: "Book Change Call", primary: true, action: () => startBookingFlow("Change Management") }, { label: "What deliverables do we get?", query: "What deliverables do we get?" }]
+      },
+      {
+        keywords: ["financial", "restructuring", "cash flow", "working capital", "liquidity", "pricing", "margin", "debt", "balance sheet", "capital allocation"],
+        reply: () => `<strong>06 &middot; Financial Restructuring</strong><br/>Cash flow stabilisation, pricing optimisation and capital allocation for a balance sheet that can take a shock.<ul><li>Working capital &amp; liquidity</li><li>Pricing &amp; margin architecture</li><li>Debt &amp; capital advisory</li></ul>`,
+        chips: [{ label: "Book Restructuring Call", primary: true, action: () => startBookingFlow("Financial Restructuring") }, { label: "How do fees work?", query: "How do fees work?" }]
+      },
+      {
+        keywords: ["service", "services", "practice", "practices", "capability", "capabilities", "offer", "what do you do", "help with"],
+        reply: () => `<strong>Well Bengal Consultancy Services</strong> has <strong>six practices</strong> led by one accountable team:<ul><li><strong>01. Corporate Strategy</strong> — Market entry, positioning &amp; growth</li><li><strong>02. Digital &amp; AI Transformation</strong> — Enterprise AI, cloud &amp; RPA</li><li><strong>03. Operational Excellence</strong> — Supply chain, lean &amp; procurement</li><li><strong>04. M&amp;A &amp; Due Diligence</strong> — Diligence, valuation &amp; post-merger integration</li><li><strong>05. Change Management</strong> — Org design, executive alignment &amp; upskilling</li><li><strong>06. Financial Restructuring</strong> — Working capital, pricing &amp; debt advisory</li></ul>`,
+        chips: [{ label: "Book Free 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "4-Stage Method", query: "How does your 4-stage method work?" }, { label: "Fees & Pricing", query: "How do fees work?" }]
+      },
+      {
+        keywords: ["method", "approach", "process", "how do you work", "stages", "stage", "audit", "discovery", "blueprint", "execution", "handover", "week by week"],
+        reply: () => `We follow a <strong>4-stage method</strong> — we never move to the next stage until the previous one produces a defined output:<ul><li><strong>01. Audit &amp; Discovery</strong> (2–3 weeks on site): Financial, market &amp; floor-level interviews. <em>Output:</em> Written diagnostic of the 3–4 issues that matter most with evidence.</li><li><strong>02. Strategic Blueprint:</strong> Working session with leadership. <em>Output:</em> Signed-off blueprint with owners, dates &amp; measurement plan.</li><li><strong>03. Hands-On Execution:</strong> Embedded in operating reviews chasing blockers. <em>Output:</em> Weekly progress against the blueprint with variances explained.</li><li><strong>04. Scale &amp; Handover:</strong> Training internal leaders. <em>Output:</em> Documented processes, trained owners &amp; live reporting pack.</li></ul>`,
+        chips: [{ label: "What Deliverables?", query: "What deliverables do we get?" }, { label: "Timelines", query: "How long does an engagement take?" }, { label: "Book Call", primary: true, action: () => startBookingFlow() }]
+      },
+      {
+        keywords: ["deliverable", "deliverables", "artefact", "artifact", "output", "what do we get", "reporting pack", "document"],
+        reply: () => `Every engagement delivers practical artefacts your team uses after we leave:<ul><li><strong>A written diagnostic</strong> — The issues that matter, ranked, with the evidence for each.</li><li><strong>An owned action plan</strong> — Every action with a named owner, a date and a measure.</li><li><strong>A live reporting pack</strong> — Built in your own tools, so it keeps working without us.</li><li><strong>Trained internal owners</strong> — Named people who can run the process next quarter.</li></ul>`,
+        chips: [{ label: "Book Free 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "Firm Principles", query: "What are your principles and values?" }]
+      },
+      {
+        keywords: ["timeline", "how long", "duration", "weeks", "months", "time frame", "timeframe"],
+        reply: () => `<strong>Typical Timelines:</strong><ul><li><strong>Initial Consultation:</strong> 30-minute call (no charge, no obligation).</li><li><strong>Diagnostic:</strong> 2–4 weeks (typically 2–3 weeks on site for Audit &amp; Discovery).</li><li><strong>Transformation:</strong> 3–9 months.</li></ul>At the first meeting, we give you a realistic date range and explain what must be true for the shorter end of it.`,
+        chips: [{ label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "Fees & Pricing", query: "How do fees work?" }]
+      },
+      {
+        keywords: ["fee", "fees", "price", "pricing", "cost", "charge", "how much", "retainer", "invoice", "budget", "free"],
+        reply: () => `<strong>How Fees Work at Well Bengal:</strong><ul><li><strong>First Call:</strong> 30 minutes, no charge and no obligation.</li><li><strong>Right-Sized Fees:</strong> Designed for regional businesses (e.g., &#8377;20 crore manufacturers, trading houses, founder-led firms) without metro-firm retainers.</li><li><strong>No Surprises:</strong> Scope and fee are agreed in writing before work starts. If scope changes, we stop and re-agree — we never send a larger surprise invoice.</li><li><strong>Skin in the Game:</strong> On transformation engagements, part of our fee is linked to agreed kick-off milestones.</li></ul>Exact fees depend on scope and are discussed on your initial call.`,
+        chips: [{ label: "Book Free 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "NDA & Privacy", query: "Do you sign an NDA?" }]
+      },
+      {
+        keywords: ["nda", "confidential", "confidentiality", "privacy", "secret", "data", "safe", "disclose"],
+        reply: () => `<strong>Confidentiality &amp; NDA Policy:</strong><ul><li>We sign an <strong>NDA before the first data request</strong>.</li><li>Nothing you share in an enquiry is discussed outside the firm.</li><li>We work on your systems wherever possible.</li><li>We never name a client without written permission.</li></ul>`,
+        chips: [{ label: "Book Confidential Call", primary: true, action: () => startBookingFlow() }]
+      },
+      {
+        keywords: ["sunday", "saturday", "monday", "open", "closed", "hour", "hours", "timing", "phone", "call", "number", "whatsapp", "contact", "response"],
+        reply: () => `<strong>Office Hours &amp; Direct Contact:</strong><ul><li><strong>Monday – Friday:</strong> 10:30 – 20:30</li><li><strong>Saturday:</strong> 10:30 – 18:00</li><li><strong>Sunday:</strong> Closed</li><li><strong>Phone / WhatsApp:</strong> <a href="tel:+918777685339" style="color:#A58240;text-decoration:underline;">+91 87776 85339</a></li></ul>A partner responds to enquiries within <strong>one business day</strong> (and if we are with a client when you call, leave a message for a <strong>same-day callback</strong>).`,
+        chips: [{ label: "Book Appointment", primary: true, action: () => startBookingFlow() }, { label: "Office Address", query: "Where is your office located?" }]
+      },
+      {
+        keywords: ["address", "location", "where", "office", "bhadreswar", "hooghly", "kolkata", "directions", "map", "visit", "subrata pally", "kgrs", "k.g.r.s"],
+        reply: () => `<strong>Office Address:</strong><br/>K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club, Bhadreswar, West Bengal 712124.<br/><br/>We serve clients across Bhadreswar, Hooghly, Kolkata and eastern India (within a 15-minute drive of most of our local clients). Call ahead on <strong>+91 87776 85339</strong> so we keep time free.<br/><a href="${SITE_DATA.mapsUrl}" target="_blank" rel="noopener" style="color:#A58240;text-decoration:underline;">Open in Google Maps &rarr;</a>`,
+        chips: [{ label: "Book Office Visit", primary: true, action: () => startBookingFlow() }, { label: "Office Hours", query: "What are your hours?" }]
+      },
+      {
+        keywords: ["client", "clients", "who do you serve", "industry", "industries", "sector", "family", "founder", "manufacturer", "factory", "trading", "fintech", "crore"],
+        reply: () => `<strong>Clients We Are Built For:</strong><br/>We work with ambitious, owner-influenced businesses across West Bengal &amp; eastern India — such as &#8377;20 crore manufacturers, 2nd/3rd-gen family enterprises and founder-led companies:<ul><li><strong>01. Founder-led businesses</strong> (moving past founder bottlenecks)</li><li><strong>02. Family enterprises</strong> (professionalisation, succession &amp; governance)</li><li><strong>03. Mid-market manufacturers</strong> (cost, throughput, procurement &amp; ERP)</li><li><strong>04. Trading &amp; distribution</strong> (working capital &amp; logistics)</li><li><strong>05. Services &amp; professional firms</strong> (pricing &amp; delivery standardisation)</li><li><strong>06. New-economy &amp; fintech companies</strong> (GTM rigour &amp; unit economics)</li></ul>`,
+        chips: [{ label: "Case Studies & Reviews", query: "Show me your case studies and reviews" }, { label: "Book Discovery Call", primary: true, action: () => startBookingFlow() }]
+      },
+      {
+        keywords: ["case study", "case studies", "review", "reviews", "rating", "google", "roi", "result", "results", "proof", "testimonial", "arr", "tiyasha", "tapati", "anurag"],
+        reply: () => `<strong>Proven Track Record &amp; Verified Reviews:</strong><ul><li><strong>Metrics:</strong> +240% average client ROI &middot; 12+ enterprise projects &middot; 96% client retention &middot; <strong>5.0 &#9733; from 9 Google reviews</strong>.</li><li><strong>Fintech (Series C):</strong> Rebuilt B2B payments GTM &amp; regional sales pods — <strong>$28M new ARR</strong> in <strong>6 months</strong>, profitable 8 months ahead of schedule.</li><li><strong>Enterprise Manufacturing:</strong> Consolidated <strong>14 legacy ERP systems</strong> across 40+ hubs — <strong>22% lower holding costs</strong> &amp; <strong>99.4% fulfilment accuracy</strong>.</li><li><strong>Client Reviews:</strong> Tiyasha Sadhu (5&#9733;), Tapati Majumdar (5&#9733;), and Anurag Roy (5&#9733;) — shown unedited from Google.</li></ul>`,
+        chips: [{ label: "Book Discovery Call", primary: true, action: () => startBookingFlow() }, { label: "Why Well Bengal?", query: "Why did Well Bengal start?" }]
+      },
+      {
+        keywords: ["about", "story", "why", "principle", "principles", "value", "values", "honesty", "plain language", "different", "why choose"],
+        reply: () => `<strong>Why Well Bengal?</strong><br/>Most advisory stops at the slide deck — we embed with your team until change holds.<br/><br/><strong>5 Principles:</strong> Honesty (we tell you if you don't need us), Evidence (every claim has a baseline &amp; number), Skin in the Game (milestone-linked fees), Confidentiality (upfront NDA), and Handover (leaving your team self-sufficient).<br/><br/><strong>4 Values:</strong> Plain language, Respect for the floor, Local accountability, and No surprises on fees.`,
+        chips: [{ label: "Book Free 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "Explore 6 Practices", query: "What services do you offer?" }]
+      }
+    ];
+/* ---------- 3. SCRIPTED AI CONVERSATION & BOOKING ENGINE ---------- */
+    let agentOpen = false;
+    let agentInitialized = false;
+    let bookingState = null;
+
+    function toggleAgent() {
+      agentOpen = !agentOpen;
+      document.getElementById('aiWidget').classList.toggle('open', agentOpen);
+      if (agentOpen && !agentInitialized) initAgentGreeting();
+      if (agentOpen) setTimeout(() => document.getElementById('aiInput').focus(), 180);
+    }
+
+    function openAgentForBooking(prefillService) {
+      if (!agentOpen) toggleAgent();
+      startBookingFlow(prefillService || null);
+    }
+
+    function askAgentAbout(questionText) {
+      if (!agentOpen) toggleAgent();
+      bookingState = null;
+      appendMessage('user', escapeHtml(questionText));
+      respondWithTyping(() => respondToQuery(questionText));
+    }
+
+    function resetAgentChat() {
+      bookingState = null;
+      document.getElementById('aiMessages').innerHTML = '';
+      initAgentGreeting();
+    }
+
+    function initAgentGreeting() {
+      agentInitialized = true;
+      appendMessage(
+        'bot',
+        `Welcome to <strong>Well Bengal Consultancy Services</strong>.<strong></strong>.`,
+        [
+          { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() },
+          { label: "6 Services", query: "What services do you offer?" },
+          { label: "4-Stage Method", query: "How does your 4-stage method work?" },
+          { label: "Fees & NDA", query: "How do fees work?" },
+          { label: "Hours & Office", query: "What are your hours and address?" }
+        ]
+      );
+    }
+
+    function respondWithTyping(fn) {
+      const container = document.getElementById('aiMessages');
+      const loader = document.createElement('div');
+      loader.className = 'ai-msg bot';
+      loader.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+      container.appendChild(loader);
+      container.scrollTop = container.scrollHeight;
+      setTimeout(() => {
+        loader.remove();
+        fn();
+      }, 280);
+    }
+
+    function appendMessage(sender, html, chips = []) {
+      const container = document.getElementById('aiMessages');
+      const div = document.createElement('div');
+      div.className = `ai-msg ${sender}`;
+      div.innerHTML = html;
+
+      if (chips.length > 0) {
+        const chipBox = document.createElement('div');
+        chipBox.className = 'ai-chips';
+        chips.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ai-chip ${c.primary ? 'primary' : ''}`;
+          btn.textContent = c.label;
+          btn.onclick = () => {
+            if (c.action) {
+              c.action();
+            } else if (c.query) {
+              appendMessage('user', escapeHtml(c.query));
+              respondWithTyping(() => respondToQuery(c.query));
+            }
+          };
+          chipBox.appendChild(btn);
+        });
+        div.appendChild(chipBox);
+      }
+
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendMessage('user', escapeHtml(text));
+
+      if (bookingState) {
+        if (/^(cancel|stop|exit|quit|back)$/i.test(text)) {
+          bookingState = null;
+          appendMessage('bot', `Booking cancelled. Ask me anything about Well Bengal Consultancy Services whenever you're ready.`, [
+            { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() },
+            { label: "Explore Services", query: "What services do you offer?" }
+          ]);
+          return;
+        }
+        processBookingStep(text);
+      } else {
+        respondWithTyping(() => respondToQuery(text));
+      }
+    }
+
+    function respondToQuery(rawText) {
+      const text = rawText.toLowerCase();
+
+      if (/\b(book|appointment|schedule|consultation|discovery call|meeting|slot|reserve|visit)\b/i.test(text)) {
+        const matched = SITE_DATA.services.find(s => text.includes(s.toLowerCase().split(' ')[0]));
+        startBookingFlow(matched || null);
+        return;
+      }
+
+      if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening)\b/i.test(text)) {
+        appendMessage('bot', `Hello! How can I assist you? Ask any question about our consulting practices, approach, hours, or fees — or book a free 30-minute consultation.`, [
+          { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() },
+          { label: "6 Services", query: "What services do you offer?" },
+          { label: "Hours & Office", query: "What are your hours and address?" }
+        ]);
+        return;
+      }
+
+      let best = null;
+      let bestScore = 0;
+
+      QA_KB.forEach(item => {
+        let score = 0;
+        item.keywords.forEach(kw => {
+          if (text.includes(kw)) score += kw.includes(' ') ? 3 : 2;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      });
+
+      if (best && bestScore > 0) {
+        appendMessage('bot', best.reply(), best.chips || []);
+      } else {
+        appendMessage(
+          'bot',
+          `I can only answer using information published on <strong>Well Bengal Consultancy Services'</strong> website (our 6 practices, 4-stage method, deliverables, timelines, fees/NDA, case studies, Google reviews, hours, and Bhadreswar office).<br/><br/>For details not listed on the website, a senior partner can answer directly on a free 30-minute call or at <strong>+91 87776 85339</strong>.`,
+          [
+            { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() },
+            { label: "6 Services", query: "What services do you offer?" },
+            { label: "4-Stage Method", query: "How does your 4-stage method work?" }
+          ]
+        );
+      }
+    }
+
+    /* ---------- 4. APPOINTMENT SCHEDULING WORKFLOW ---------- */
+    function startBookingFlow(prefillService = null) {
+      bookingState = {
+        step: prefillService ? 'mode' : 'service',
+        data: {
+          service: prefillService || '',
+          mode: '',
+          date: '',
+          dateLabel: '',
+          dayOfWeek: null,
+          time: '',
+          name: '',
+          phone: '',
+          email: '',
+          company: ''
+        }
+      };
+
+      if (prefillService) {
+        appendMessage('bot', `Let's schedule your free <strong>30-minute consultation</strong> for <strong>${escapeHtml(prefillService)}</strong> (type <em>cancel</em> anytime).`);
+        askBookingMode();
+      } else {
+        appendMessage(
+          'bot',
+          `Let's schedule your free <strong>30-minute consultation</strong> with a senior partner (type <em>cancel</em> anytime).<br/><br/><strong>Step 1 of 8:</strong> Which practice area matches your need?`,
+          SITE_DATA.services.map(s => ({ label: s, action: () => selectBookingOption(s) }))
+        );
+      }
+    }
+
+    function selectBookingOption(value) {
+      if (!bookingState) return;
+      appendMessage('user', escapeHtml(value));
+      processBookingStep(value);
+    }
+
+    function askBookingMode() {
+      appendMessage(
+        'bot',
+        `<strong>Step 2 of 8:</strong> How would you prefer to meet?`,
+        [
+          { label: "30-Min Phone / Video Call", action: () => selectBookingOption("30-Min Phone / Video Call") },
+          { label: "In-Person (Bhadreswar Office)", action: () => selectBookingOption("In-Person (Bhadreswar Office)") }
+        ]
+      );
+    }
+
+    function getOpenDates(count = 6) {
+      const list = [];
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      while (list.length < count) {
+        d.setDate(d.getDate() + 1);
+        if (d.getDay() !== 0) {
+          list.push({
+            iso: d.toISOString().split('T')[0],
+            label: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
+            dayOfWeek: d.getDay()
+          });
+        }
+      }
+      return list;
+    }
+
+    function askBookingDate() {
+      const dates = getOpenDates(6);
+      appendMessage(
+        'bot',
+        `<strong>Step 3 of 8:</strong> Choose a date (open Mon–Fri 10:30–20:30, Sat 10:30–18:00; closed Sundays), or type <code>YYYY-MM-DD</code>:`,
+        dates.map(item => ({
+          label: item.label,
+          action: () => {
+            appendMessage('user', `${item.label} (${item.iso})`);
+            bookingState.data.date = item.iso;
+            bookingState.data.dateLabel = item.label;
+            bookingState.data.dayOfWeek = item.dayOfWeek;
+            bookingState.step = 'time';
+            askBookingTime();
+          }
+        }))
+      );
+    }
+
+    function askBookingTime() {
+      const isSat = bookingState.data.dayOfWeek === 6;
+      const baseSlots = isSat
+        ? ["11:00 AM", "12:30 PM", "02:30 PM", "04:00 PM", "05:00 PM"]
+        : ["11:00 AM", "12:30 PM", "03:00 PM", "05:00 PM", "06:30 PM", "07:30 PM"];
+
+      // Prevent double-booking same date & time locally
+      const booked = JSON.parse(localStorage.getItem('wb_appointments') || '[]')
+        .filter(b => b.date === bookingState.data.date)
+        .map(b => b.time);
+
+      const available = baseSlots.filter(t => !booked.includes(t));
+
+      if (available.length === 0) {
+        appendMessage('bot', `All slots on <strong>${bookingState.data.dateLabel}</strong> are currently reserved. Please choose another date:`);
+        bookingState.step = 'date';
+        askBookingDate();
+        return;
+      }
+
+      appendMessage(
+        'bot',
+        `<strong>Step 4 of 8:</strong> Pick an available 30-minute slot for <strong>${bookingState.data.dateLabel}</strong> (${isSat ? 'Sat 10:30–18:00' : 'Mon–Fri 10:30–20:30'}):`,
+        available.map(t => ({ label: t, action: () => selectBookingOption(t) }))
+      );
+    }
+
+    function processBookingStep(input) {
+      const s = bookingState;
+
+      if (s.step === 'service') {
+        s.data.service = input;
+        s.step = 'mode';
+        askBookingMode();
+        return;
+      }
+
+      if (s.step === 'mode') {
+        s.data.mode = input;
+        s.step = 'date';
+        askBookingDate();
+        return;
+      }
+
+      if (s.step === 'date') {
+        const parsed = new Date(input + 'T00:00:00');
+        if (isNaN(parsed.getTime())) {
+          appendMessage('bot', `Please select one of the date buttons above or enter <code>YYYY-MM-DD</code>.`);
+          return;
+        }
+        if (parsed.getDay() === 0) {
+          appendMessage('bot', `We are <strong>closed on Sundays</strong>. Please select a date between Monday and Saturday.`);
+          askBookingDate();
+          return;
+        }
+        s.data.date = parsed.toISOString().split('T')[0];
+        s.data.dateLabel = parsed.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        s.data.dayOfWeek = parsed.getDay();
+        s.step = 'time';
+        askBookingTime();
+        return;
+      }
+
+      if (s.step === 'time') {
+        s.data.time = input;
+        s.step = 'name';
+        appendMessage('bot', `<strong>Step 5 of 8:</strong> What is your <strong>full name</strong>?`);
+        return;
+      }
+
+      if (s.step === 'name') {
+        if (input.length < 2) {
+          appendMessage('bot', `Please enter your full name.`);
+          return;
+        }
+        s.data.name = input;
+        s.step = 'phone';
+        appendMessage('bot', `<strong>Step 6 of 8:</strong> Enter your <strong>phone / WhatsApp number</strong>:`);
+        return;
+      }
+
+      if (s.step === 'phone') {
+        if (input.replace(/\D/g, '').length < 10) {
+          appendMessage('bot', `Please enter a valid 10-digit phone number (e.g., +91 98300 00000).`);
+          return;
+        }
+        s.data.phone = input;
+        s.step = 'email';
+        appendMessage('bot', `<strong>Step 7 of 8:</strong> Enter your <strong>work email address</strong>:`);
+        return;
+      }
+
+      if (s.step === 'email') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) {
+          appendMessage('bot', `Please enter a valid email address (e.g., name@company.com).`);
+          return;
+        }
+        s.data.email = input;
+        s.step = 'company';
+        appendMessage('bot', `<strong>Step 8 of 8:</strong> Share your <strong>company name</strong> and a brief line on the problem you're facing (optional):`, [
+          { label: "Skip & Confirm", action: () => selectBookingOption("General business discussion") }
+        ]);
+        return;
+      }
+
+      if (s.step === 'company') {
+        s.data.company = input;
+        finalizeBooking(s.data);
+        bookingState = null;
+      }
+    }
+    function finalizeBooking(data) {
+      const refId = 'WB-' + Math.floor(1000 + Math.random() * 9000);
+      const record = { refId, ...data, createdAt: new Date().toISOString() };
+
+      const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
+      saved.unshift(record);
+      localStorage.setItem('wb_appointments', JSON.stringify(saved));
+
+      const waText = [
+        'Hello Well Bengal Consultancy Services,',
+        '',
+        `*Appointment Request (${refId})*`,
+        `Practice: ${data.service}`,
+        `Format: ${data.mode}`,
+        `Date: ${data.dateLabel} (${data.date})`,
+        `Time: ${data.time} (30-min consultation)`,
+        `Name: ${data.name}`,
+        `Phone: ${data.phone}`,
+        `Email: ${data.email}`,
+        `Company / Context: ${data.company}`
+      ].join('\n');
+
+      const waUrl = `https://wa.me/${SITE_DATA.whatsapp}?text=${encodeURIComponent(waText)}`;
+
+      appendMessage(
+        'bot',
+        `Your consultation request has been logged. Remember: we sign an <strong>NDA before the first data request</strong>, and a partner confirms within one business day.
+        <div class="ai-booking-card">
+          <div><strong>Ref:</strong> ${refId}</div>
+          <div><strong>Practice:</strong> ${escapeHtml(data.service)}</div>
+          <div><strong>Format:</strong> ${escapeHtml(data.mode)}</div>
+          <div><strong>Date &amp; Time:</strong> ${escapeHtml(data.dateLabel)} at ${escapeHtml(data.time)}</div>
+          <div><strong>Name:</strong> ${escapeHtml(data.name)} (${escapeHtml(data.phone)})</div>
+          <div class="ai-action-row">
+            <a class="ai-mini-btn gold" target="_blank" rel="noopener" href="${waUrl}">Send via WhatsApp &rarr;</a>
+            <button type="button" class="ai-mini-btn" onclick='downloadICS(${JSON.stringify(record).replace(/'/g, "&#39;")})'>Save .ics Invite</button>
+          </div>
+        </div>`,
+        [
+          { label: "Ask a Question", query: "What deliverables do we get?" },
+          { label: "Office Directions", query: "Where is your office located?" }
+        ]
+      );
+    }
+
+    function showSavedBookings() {
+      const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
+      if (saved.length === 0) {
+        appendMessage('bot', `You have no saved appointment requests yet. Would you like to book a free 30-minute consultation?`, [
+          { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() }
+        ]);
+        return;
+      }
+      const rows = saved.slice(0, 4).map(b =>
+        `<li><strong>${b.refId}</strong>: ${escapeHtml(b.service)} — ${escapeHtml(b.dateLabel)} at ${escapeHtml(b.time)} (${escapeHtml(b.mode)})</li>`
+      ).join('');
+      appendMessage('bot', `<strong>Your Saved Appointment Requests:</strong><ul>${rows}</ul>`, [
+        { label: "Book Another Slot", primary: true, action: () => startBookingFlow() }
+      ]);
+    }
+
+    function parseSlotTo24h(slotStr) {
+      const m = slotStr.match(/(\d{2}):(\d{2})\s*(AM|PM)/i);
+      if (!m) return { h: 11, min: 0 };
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const meridiem = m[3].toUpperCase();
+      if (meridiem === 'PM' && h !== 12) h += 12;
+      if (meridiem === 'AM' && h === 12) h = 0;
+      return { h, min };
+    }
+
+    function downloadICS(record) {
+      const dateClean = record.date.replace(/-/g, '');
+      const { h, min } = parseSlotTo24h(record.time);
+      const startH = String(h).padStart(2, '0');
+      const startM = String(min).padStart(2, '0');
+      const endTotal = h * 60 + min + 30;
+      const endH = String(Math.floor(endTotal / 60)).padStart(2, '0');
+      const endM = String(endTotal % 60).padStart(2, '0');
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Well Bengal Consultancy Services//Booking//EN',
+        'BEGIN:VEVENT',
+        `UID:${record.refId}@wellbengal.in`,
+        `SUMMARY:Consultation - Well Bengal Consultancy Services (${record.service})`,
+        `DTSTART:${dateClean}T${startH}${startM}00`,
+        `DTEND:${dateClean}T${endH}${endM}00`,
+        `LOCATION:${record.mode.includes('Office') ? SITE_DATA.address : 'Phone / Video Call'}`,
+        `DESCRIPTION:Ref ${record.refId} | ${record.mode} | Phone: ${SITE_DATA.phone}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `WellBengal-${record.refId}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
