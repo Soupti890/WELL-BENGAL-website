@@ -2789,6 +2789,7 @@
       ].join('\n');
 
       const waUrl = `https://wa.me/${SITE_DATA.whatsapp}?text=${encodeURIComponent(waText)}`;
+      const gcalUrl = buildGoogleCalendarUrl(record);
 
       appendMessage(
         'bot',
@@ -2810,7 +2811,13 @@
         ]
       );
     }
-
+          <div class="ai-action-row">
+            <a class="ai-mini-btn gold" target="_blank" rel="noopener" href="${waUrl}">Send via WhatsApp &rarr;</a>
+            <a class="ai-mini-btn" target="_blank" rel="noopener" href="${gcalUrl}">Add to Google Calendar</a>
+            <button type="button" class="ai-mini-btn" onclick="downloadICSByRef('${escapeHtml(refId)}')">Save .ics Invite</button>
+          </div>
+        </div>
+  }
     function showSavedBookings() {
       const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
       if (saved.length === 0) {
@@ -2843,29 +2850,74 @@
       const record = saved.find(b => b.refId === refId);
       if (record) downloadICS(record);
     }
+  
+     function formatICSDateUTC(dateObj) {
+      return dateObj.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    }
 
-    function downloadICS(record) {
-      const dateClean = record.date.replace(/-/g, '');
+    function escapeICSText(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+    }
+    function buildGoogleCalendarUrl(record) {
       const { h, min } = parseSlotTo24h(record.time);
       const startH = String(h).padStart(2, '0');
       const startM = String(min).padStart(2, '0');
-      const endTotal = h * 60 + min + 30;
-      const endH = String(Math.floor(endTotal / 60)).padStart(2, '0');
-      const endM = String(endTotal % 60).padStart(2, '0');
+
+      const startDate = new Date(`${record.date}T${startH}:${startM}:00+05:30`);
+      const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
+      const toGCalUTC = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+
+      const location = record.mode.includes('Office')
+        ? SITE_DATA.address
+        : 'Phone / Video Call';
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `Consultation - Well Bengal Consultancy Services (${record.service})`,
+        dates: `${toGCalUTC(startDate)}/${toGCalUTC(endDate)}`,
+        details: `Ref: ${record.refId}\nPractice: ${record.service}\nFormat: ${record.mode}\nPhone: ${SITE_DATA.phone}`,
+        location
+      });
+
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+  
+    function downloadICS(record) {
+      const { h, min } = parseSlotTo24h(record.time);
+      const startH = String(h).padStart(2, '0');
+      const startM = String(min).padStart(2, '0');
+
+      // Convert IST (+05:30) booking slot to UTC so every calendar app shows the exact right time
+      const startDate = new Date(`${record.date}T${startH}:${startM}:00+05:30`);
+      const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
+
+      const location = record.mode.includes('Office')
+        ? SITE_DATA.address
+        : 'Phone / Video Call';
 
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//Well Bengal Consultancy Services//Booking//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
         'BEGIN:VEVENT',
         `UID:${record.refId}@wellbengal.in`,
-        `SUMMARY:Consultation - Well Bengal Consultancy Services (${record.service})`,
-        `DTSTART:${dateClean}T${startH}${startM}00`,
-        `DTEND:${dateClean}T${endH}${endM}00`,
-        `LOCATION:${record.mode.includes('Office') ? SITE_DATA.address : 'Phone / Video Call'}`,
-        `DESCRIPTION:Ref ${record.refId} | ${record.mode} | Phone: ${SITE_DATA.phone}`,
+        `DTSTAMP:${formatICSDateUTC(new Date())}`,
+        `DTSTART:${formatICSDateUTC(startDate)}`,
+        `DTEND:${formatICSDateUTC(endDate)}`,
+        `SUMMARY:${escapeICSText(`Consultation - Well Bengal Consultancy Services (${record.service})`)}`,
+        `LOCATION:${escapeICSText(location)}`,
+        `DESCRIPTION:${escapeICSText(`Ref ${record.refId} | ${record.mode} | Phone: ${SITE_DATA.phone}`)}`,
+        'STATUS:CONFIRMED',
+        'SEQUENCE:0',
         'END:VEVENT',
-        'END:VCALENDAR'
+        'END:VCALENDAR',
+        ''
       ].join('\r\n');
 
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
@@ -2876,9 +2928,9 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-
+  
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
