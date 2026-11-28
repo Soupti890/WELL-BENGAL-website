@@ -634,10 +634,10 @@ app.post('/api/bookings', { config: { rateLimit: { max: 10, timeWindow: '15 minu
     mode: data.mode,
     booking_date: data.date,
     slot_time: data.time,
-    name_enc: encryptField(data.name),
-    phone_enc: encryptField(data.phone),
-    email_enc: encryptField(data.email),
-    company_enc: encryptField(data.company),
+    name: data.name,
+    phone: data.phone,
+    email : data.email,
+    company_enc: data.company,
     client_ip_hash: hashIp(req.ip)
   };
 
@@ -703,11 +703,11 @@ app.post('/api/enquiries', { config: { rateLimit: { max: 10, timeWindow: '15 min
 
   const baseDoc = {
     service: data.service,
-    name_enc: encryptField(data.name),
-    phone_enc: encryptField(data.phone),
-    email_enc: encryptField(data.email),
-    company_enc: encryptField(data.company),
-    message_enc: encryptField(data.message),
+    name: data.name,
+    phone: data.phone,
+    email: data.email,
+    company: data.company,
+    message: data.message,
     client_ip_hash: hashIp(req.ip)
   };
 
@@ -752,10 +752,10 @@ app.get('/api/admin/bookings', { preHandler: requirePartnerAuth }, async (req, r
     mode: row.mode,
     date: row.booking_date,
     time: row.slot_time,
-    name: decryptField(row.name_enc),
-    phone: decryptField(row.phone_enc),
-    email: decryptField(row.email_enc),
-    company: decryptField(row.company_enc),
+    name: row.name ?? decryptField(row.name_enc),
+phone: row.phone ?? decryptField(row.phone_enc),
+email: row.email ?? decryptField(row.email_enc),
+company: row.company ?? decryptField(row.company_enc),
     status: row.status,
     createdAt: row.created_at
   }));
@@ -808,11 +808,11 @@ app.get('/api/admin/enquiries', { preHandler: requirePartnerAuth }, async (req, 
     id: row.id,
     refId: row.ref_id,
     service: row.service,
-    name: decryptField(row.name_enc),
-    phone: decryptField(row.phone_enc),
-    email: decryptField(row.email_enc),
-    company: decryptField(row.company_enc),
-    message: decryptField(row.message_enc),
+    name: row.name ?? decryptField(row.name_enc),
+phone: row.phone ?? decryptField(row.phone_enc),
+email: row.email ?? decryptField(row.email_enc),
+company: row.company ?? decryptField(row.company_enc),
+message: row.message ?? decryptField(row.message_enc),
     status: row.status,
     createdAt: row.created_at
   }));
