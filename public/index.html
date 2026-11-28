@@ -1956,8 +1956,53 @@
       <button type="submit" class="ai-send-btn">Send</button>
     </form>
   </aside>
-<!-- ==================== SITE LOGIC + SCRIPTED AI ENGINE ==================== -->
-  <script>
+<script>
+    /* ---------- 0. BACKEND API CONFIGURATION ---------- */
+    const API_BASE = 'https://wellbengalconsultancyservice.onrender.com';
+
+    async function apiRequest(endpoint, options = {}) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000); // Handles Render free-tier cold starts
+
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          },
+          signal: controller.signal
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = new Error(data.message || data.error || `Request failed (${res.status})`);
+          err.status = res.status;
+          err.code = data.error;
+          err.details = data.details;
+          throw err;
+        }
+        return data;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    // Formats Date as YYYY-MM-DD in local time (prevents UTC/IST 1-day shift)
+    function formatLocalISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeService(val) {
+      if (SITE_DATA.services.includes(val)) return val;
+      const lower = String(val || '').toLowerCase();
+      const match = SITE_DATA.services.find(s => lower.includes(s.toLowerCase().split(' ')[0]));
+      return match || 'Not sure yet — General Diagnostic';
+    }
+
     /* ---------- 1. NAVIGATION, REVEAL & COUNT-UP ANIMATIONS ---------- */
     function navigateTo(pageId) {
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
@@ -2025,20 +2070,74 @@
       }
     })();
 
-    // Contact form -> WhatsApp pre-filled message
-    function submitConsultationForm(e) {
+    // Contact form -> Save to MongoDB via Render backend + WhatsApp link
+    async function submitConsultationForm(e) {
       e.preventDefault();
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn ? submitBtn.textContent : '';
+
       const name = document.getElementById('cName').value.trim();
       const phone = document.getElementById('cPhone').value.trim();
       const email = document.getElementById('cEmail').value.trim();
       const company = document.getElementById('cCompany').value.trim() || 'Not specified';
-      const area = document.getElementById('cArea').value;
+      const area = normalizeService(document.getElementById('cArea').value);
       const msg = document.getElementById('cMessage').value.trim();
+
+      let statusEl = form.querySelector('.form-api-status');
+      if (!statusEl) {
+        statusEl = document.createElement('div');
+        statusEl.className = 'form-api-status';
+        statusEl.style.marginTop = '12px';
+        statusEl.style.fontSize = '0.9rem';
+        form.appendChild(statusEl);
+      }
+
+      if (msg.length < 5) {
+        statusEl.style.color = '#d9534f';
+        statusEl.textContent = 'Please add a few more words describing your enquiry (at least 5 characters).';
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+      }
+      statusEl.style.color = '#A58240';
+      statusEl.textContent = 'Saving your consultation enquiry...';
+
+      let refId = '';
+      try {
+        const res = await apiRequest('/api/enquiries', {
+          method: 'POST',
+          body: JSON.stringify({
+            name,
+            phone,
+            email,
+            company,
+            service: area,
+            message: msg
+          })
+        });
+        refId = res.refId || '';
+      } catch (err) {
+        if (err.status === 400 && Array.isArray(err.details) && err.details.length > 0) {
+          statusEl.style.color = '#d9534f';
+          statusEl.textContent = err.details.map(d => `${d.field}: ${d.message}`).join(' | ');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+          return;
+        }
+        // If backend is unreachable, still allow WhatsApp fallback
+        console.warn('Backend enquiry save failed, falling back to WhatsApp:', err);
+      }
 
       const text = [
         'Hello Well Bengal Consultancy Services,',
         '',
-        '*Consultation Enquiry*',
+        refId ? `*Consultation Enquiry (${refId})*` : '*Consultation Enquiry*',
         `Name: ${name}`,
         `Phone: ${phone}`,
         `Email: ${email}`,
@@ -2047,7 +2146,23 @@
         `Details: ${msg}`
       ].join('\n');
 
-      window.open(`https://wa.me/918777685339?text=${encodeURIComponent(text)}`, '_blank');
+      const waUrl = `https://wa.me/918777685339?text=${encodeURIComponent(text)}`;
+
+      if (refId) {
+        statusEl.style.color = '#2e7d32';
+        statusEl.innerHTML = `Enquiry saved (Ref: <strong>${escapeHtml(refId)}</strong>). <a href="${waUrl}" target="_blank" rel="noopener" style="color:#A58240;text-decoration:underline;">Open in WhatsApp &rarr;</a>`;
+        form.reset();
+      } else {
+        statusEl.style.color = '#A58240';
+        statusEl.innerHTML = `Server busy — <a href="${waUrl}" target="_blank" rel="noopener" style="color:#A58240;text-decoration:underline;">tap here to send via WhatsApp &rarr;</a>`;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+
+      window.open(waUrl, '_blank', 'noopener');
     }
 
     /* ---------- 2. GROUNDED WEBSITE KNOWLEDGE BASE ---------- */
@@ -2136,7 +2251,7 @@
       },
       {
         keywords: ["address", "location", "where", "office", "bhadreswar", "hooghly", "kolkata", "directions", "map", "visit", "subrata pally", "kgrs", "k.g.r.s"],
-        reply: () => `<strong>Office Address:</strong><br/>K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club, Bhadreswar, West Bengal 712124.<br/><br/>We serve clients across Bhadreswar, Hooghly, Kolkata and eastern India (within a 15-minute drive of most of our local clients). Call ahead on <strong>+91 87776 85339</strong> so we keep time free.<br/><a href="${SITE_DATA.mapsUrl}" target="_blank" rel="noopener" style="color:#A58240;text-decoration:underline;">Open in Google Maps &rarr;</a>`,
+        reply: () => `<strong>Office Address:</strong><br/>K.G.R.S. Path, Bhadreswar Station Road, near Subrata Pally Club, Bhadreswar, West Bengal 712124.<br/><br/>We serve clients across Bhadreswar, Hooghly, Kolkata and eastern India (within a 15-minute drive of most of our local clients). Call ahead on <strong>+91 87776 85339</strong> so we keep time free.<br/><a href="${SITE_DATA.https://maps.app.goo.gl/qvd25zM1hxCQpepUA}" target="_blank" rel="noopener" style="color:#A58240;text-decoration:underline;">Open in Google Maps &rarr;</a>`,
         chips: [{ label: "Book Office Visit", primary: true, action: () => startBookingFlow() }, { label: "Office Hours", query: "What are your hours?" }]
       },
       {
@@ -2155,7 +2270,8 @@
         chips: [{ label: "Book Free 30-Min Call", primary: true, action: () => startBookingFlow() }, { label: "Explore 6 Practices", query: "What services do you offer?" }]
       }
     ];
-/* ---------- 3. SCRIPTED AI CONVERSATION & BOOKING ENGINE ---------- */
+
+    /* ---------- 3. SCRIPTED AI CONVERSATION & BOOKING ENGINE ---------- */
     let agentOpen = false;
     let agentInitialized = false;
     let bookingState = null;
@@ -2189,7 +2305,7 @@
       agentInitialized = true;
       appendMessage(
         'bot',
-        `Welcome to <strong>Well Bengal Consultancy Services</strong>.<strong></strong>.`,
+        `Welcome to <strong>Well Bengal Consultancy Services</strong>. Ask a question about our practices or book a free 30-minute consultation below.`,
         [
           { label: "Book 30-Min Call", primary: true, action: () => startBookingFlow() },
           { label: "6 Services", query: "What services do you offer?" },
@@ -2200,13 +2316,18 @@
       );
     }
 
-    function respondWithTyping(fn) {
+    function showTypingLoader() {
       const container = document.getElementById('aiMessages');
       const loader = document.createElement('div');
       loader.className = 'ai-msg bot';
       loader.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
       container.appendChild(loader);
       container.scrollTop = container.scrollHeight;
+      return loader;
+    }
+
+    function respondWithTyping(fn) {
+      const loader = showTypingLoader();
       setTimeout(() => {
         loader.remove();
         fn();
@@ -2313,8 +2434,7 @@
         );
       }
     }
-
-    /* ---------- 4. APPOINTMENT SCHEDULING WORKFLOW ---------- */
+  /* ---------- 4. APPOINTMENT SCHEDULING WORKFLOW (LIVE MONGODB SYNC) ---------- */
     function startBookingFlow(prefillService = null) {
       bookingState = {
         step: prefillService ? 'mode' : 'service',
@@ -2369,7 +2489,7 @@
         d.setDate(d.getDate() + 1);
         if (d.getDay() !== 0) {
           list.push({
-            iso: d.toISOString().split('T')[0],
+            iso: formatLocalISO(d),
             label: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
             dayOfWeek: d.getDay()
           });
@@ -2397,21 +2517,43 @@
       );
     }
 
-    function askBookingTime() {
+    async function askBookingTime() {
+      if (!bookingState) return;
       const isSat = bookingState.data.dayOfWeek === 6;
-      const baseSlots = isSat
-        ? ["11:00 AM", "12:30 PM", "02:30 PM", "04:00 PM", "05:00 PM"]
-        : ["11:00 AM", "12:30 PM", "03:00 PM", "05:00 PM", "06:30 PM", "07:30 PM"];
+      const loader = showTypingLoader();
 
-      // Prevent double-booking same date & time locally
-      const booked = JSON.parse(localStorage.getItem('wb_appointments') || '[]')
-        .filter(b => b.date === bookingState.data.date)
-        .map(b => b.time);
+      let available = [];
+      let closedReason = '';
 
-      const available = baseSlots.filter(t => !booked.includes(t));
+      try {
+        const res = await apiRequest(`/api/slots?date=${encodeURIComponent(bookingState.data.date)}`);
+        if (res.closed) {
+          closedReason = res.reason || 'Office is closed on this date.';
+        } else {
+          available = Array.isArray(res.availableSlots) ? res.availableSlots : [];
+        }
+      } catch (err) {
+        console.warn('Could not load live slots, falling back to default slots:', err);
+        const baseSlots = isSat
+          ? ["11:00 AM", "12:30 PM", "02:30 PM", "04:00 PM", "05:00 PM"]
+          : ["11:00 AM", "12:30 PM", "03:00 PM", "05:00 PM", "06:30 PM", "07:30 PM"];
+        const booked = JSON.parse(localStorage.getItem('wb_appointments') || '[]')
+          .filter(b => b.date === bookingState.data.date)
+          .map(b => b.time);
+        available = baseSlots.filter(t => !booked.includes(t));
+      } finally {
+        loader.remove();
+      }
 
-      if (available.length === 0) {
-        appendMessage('bot', `All slots on <strong>${bookingState.data.dateLabel}</strong> are currently reserved. Please choose another date:`);
+      if (!bookingState) return;
+
+      if (closedReason || available.length === 0) {
+        appendMessage(
+          'bot',
+          closedReason
+            ? `${escapeHtml(closedReason)} Please choose another date:`
+            : `All slots on <strong>${escapeHtml(bookingState.data.dateLabel)}</strong> are currently reserved. Please choose another date:`
+        );
         bookingState.step = 'date';
         askBookingDate();
         return;
@@ -2419,7 +2561,7 @@
 
       appendMessage(
         'bot',
-        `<strong>Step 4 of 8:</strong> Pick an available 30-minute slot for <strong>${bookingState.data.dateLabel}</strong> (${isSat ? 'Sat 10:30–18:00' : 'Mon–Fri 10:30–20:30'}):`,
+        `<strong>Step 4 of 8:</strong> Pick an available 30-minute slot for <strong>${escapeHtml(bookingState.data.dateLabel)}</strong> (${isSat ? 'Sat 10:30–18:00' : 'Mon–Fri 10:30–20:30'}):`,
         available.map(t => ({ label: t, action: () => selectBookingOption(t) }))
       );
     }
@@ -2428,7 +2570,7 @@
       const s = bookingState;
 
       if (s.step === 'service') {
-        s.data.service = input;
+        s.data.service = normalizeService(input);
         s.step = 'mode';
         askBookingMode();
         return;
@@ -2442,9 +2584,20 @@
       }
 
       if (s.step === 'date') {
-        const parsed = new Date(input + 'T00:00:00');
-        if (isNaN(parsed.getTime())) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(input)) {
           appendMessage('bot', `Please select one of the date buttons above or enter <code>YYYY-MM-DD</code>.`);
+          return;
+        }
+        const [y, m, d] = input.split('-').map(Number);
+        const parsed = new Date(y, m - 1, d);
+        if (isNaN(parsed.getTime())) {
+          appendMessage('bot', `Invalid date. Please enter <code>YYYY-MM-DD</code>.`);
+          return;
+        }
+        const todayIso = formatLocalISO(new Date());
+        if (input < todayIso) {
+          appendMessage('bot', `Please pick today or an upcoming date.`);
+          askBookingDate();
           return;
         }
         if (parsed.getDay() === 0) {
@@ -2452,7 +2605,7 @@
           askBookingDate();
           return;
         }
-        s.data.date = parsed.toISOString().split('T')[0];
+        s.data.date = input;
         s.data.dateLabel = parsed.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
         s.data.dayOfWeek = parsed.getDay();
         s.step = 'time';
@@ -2479,7 +2632,7 @@
       }
 
       if (s.step === 'phone') {
-        if (input.replace(/\D/g, '').length < 10) {
+        if (!/^\+?[0-9\s\-()]{10,18}$/.test(input)) {
           appendMessage('bot', `Please enter a valid 10-digit phone number (e.g., +91 98300 00000).`);
           return;
         }
@@ -2504,14 +2657,57 @@
 
       if (s.step === 'company') {
         s.data.company = input;
+        s.step = 'submitting';
         finalizeBooking(s.data);
-        bookingState = null;
       }
     }
-    function finalizeBooking(data) {
-      const refId = 'WB-' + Math.floor(1000 + Math.random() * 9000);
-      const record = { refId, ...data, createdAt: new Date().toISOString() };
 
+    async function finalizeBooking(data) {
+      const loader = showTypingLoader();
+
+      let refId = '';
+      try {
+        const res = await apiRequest('/api/bookings', {
+          method: 'POST',
+          body: JSON.stringify({
+            service: data.service,
+            mode: data.mode,
+            date: data.date,
+            time: data.time,
+            name: data.name,
+            phone: data.phone,
+            email: data.email,
+            company: data.company
+          })
+        });
+        refId = res.refId;
+      } catch (err) {
+        loader.remove();
+
+        if (err.status === 409 || err.code === 'SLOT_TAKEN') {
+          appendMessage('bot', `That time slot was just booked by someone else. Let's pick another available slot for <strong>${escapeHtml(data.dateLabel)}</strong>:`);
+          if (bookingState) {
+            bookingState.step = 'time';
+            askBookingTime();
+          }
+          return;
+        }
+
+        const errMsg = err.details
+          ? err.details.map(d => `${d.field}: ${d.message}`).join(', ')
+          : (err.message || 'Could not reach the booking server right now.');
+
+        appendMessage('bot', `Could not confirm your booking online (${escapeHtml(errMsg)}). Please try again or call <strong>+91 87776 85339</strong>.`, [
+          { label: "Retry Booking", primary: true, action: () => finalizeBooking(data) },
+          { label: "Cancel", action: () => { bookingState = null; } }
+        ]);
+        return;
+      }
+
+      loader.remove();
+      bookingState = null;
+
+      const record = { refId, ...data, createdAt: new Date().toISOString() };
       const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
       saved.unshift(record);
       localStorage.setItem('wb_appointments', JSON.stringify(saved));
@@ -2534,16 +2730,16 @@
 
       appendMessage(
         'bot',
-        `Your consultation request has been logged. Remember: we sign an <strong>NDA before the first data request</strong>, and a partner confirms within one business day.
+        `Your consultation has been saved. Remember: we sign an <strong>NDA before the first data request</strong>, and a partner confirms within one business day.
         <div class="ai-booking-card">
-          <div><strong>Ref:</strong> ${refId}</div>
+          <div><strong>Ref:</strong> ${escapeHtml(refId)}</div>
           <div><strong>Practice:</strong> ${escapeHtml(data.service)}</div>
           <div><strong>Format:</strong> ${escapeHtml(data.mode)}</div>
           <div><strong>Date &amp; Time:</strong> ${escapeHtml(data.dateLabel)} at ${escapeHtml(data.time)}</div>
           <div><strong>Name:</strong> ${escapeHtml(data.name)} (${escapeHtml(data.phone)})</div>
           <div class="ai-action-row">
             <a class="ai-mini-btn gold" target="_blank" rel="noopener" href="${waUrl}">Send via WhatsApp &rarr;</a>
-            <button type="button" class="ai-mini-btn" onclick='downloadICS(${JSON.stringify(record).replace(/'/g, "&#39;")})'>Save .ics Invite</button>
+            <button type="button" class="ai-mini-btn" onclick="downloadICSByRef('${escapeHtml(refId)}')">Save .ics Invite</button>
           </div>
         </div>`,
         [
@@ -2562,7 +2758,7 @@
         return;
       }
       const rows = saved.slice(0, 4).map(b =>
-        `<li><strong>${b.refId}</strong>: ${escapeHtml(b.service)} — ${escapeHtml(b.dateLabel)} at ${escapeHtml(b.time)} (${escapeHtml(b.mode)})</li>`
+        `<li><strong>${escapeHtml(b.refId)}</strong>: ${escapeHtml(b.service)} — ${escapeHtml(b.dateLabel)} at ${escapeHtml(b.time)} (${escapeHtml(b.mode)})</li>`
       ).join('');
       appendMessage('bot', `<strong>Your Saved Appointment Requests:</strong><ul>${rows}</ul>`, [
         { label: "Book Another Slot", primary: true, action: () => startBookingFlow() }
@@ -2578,6 +2774,12 @@
       if (meridiem === 'PM' && h !== 12) h += 12;
       if (meridiem === 'AM' && h === 12) h = 0;
       return { h, min };
+    }
+
+    function downloadICSByRef(refId) {
+      const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
+      const record = saved.find(b => b.refId === refId);
+      if (record) downloadICS(record);
     }
 
     function downloadICS(record) {
@@ -2620,6 +2822,6 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
-  </script>
+</script>
 </body>
 </html>
