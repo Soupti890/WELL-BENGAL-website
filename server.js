@@ -1,13 +1,11 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import compress from '@fastify/compress';
-import Database from 'better-sqlite3';
+import { MongoClient } from 'mongodb';
 import { z } from 'zod';
 
 /* =========================================================================
@@ -18,7 +16,8 @@ const envSchema = z.object({
   HOST: z.string().default('0.0.0.0'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   TRUST_PROXY: z.string().default('true').transform(v => v === 'true'),
-  DB_PATH: z.string().default('./data/well_bengal.sqlite'),
+  MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
+  MONGODB_DB_NAME: z.string().default('well_bengal'),
   ALLOWED_ORIGINS: z.string().min(1, 'ALLOWED_ORIGINS is required'),
   DATA_ENCRYPTION_KEY: z
     .string()
@@ -94,86 +93,92 @@ function hashIp(ip) {
 }
 
 /* =========================================================================
-   3. SQLITE WAL DATABASE + ATOMIC DOUBLE-BOOKING PROTECTION
+   3. MONGODB DATABASE + ATOMIC DOUBLE-BOOKING PROTECTION
    ========================================================================= */
-const resolvedDbPath = path.resolve(process.cwd(), config.DB_PATH);
-fs.mkdirSync(path.dirname(resolvedDbPath), { recursive: true });
+const mongoClient = new MongoClient(config.MONGODB_URI, {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 5000
+});
 
-const db = new Database(resolvedDbPath);
-db.pragma('journal_mode = WAL');
-db.pragma('synchronous = NORMAL');
-db.pragma('foreign_keys = ON');
-db.pragma('busy_timeout = 5000');
+await mongoClient.connect();
+const db = mongoClient.db(config.MONGODB_DB_NAME);
+const bookingsCol = db.collection('bookings');
+const enquiriesCol = db.collection('enquiries');
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS bookings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ref_id TEXT NOT NULL UNIQUE,
-    service TEXT NOT NULL,
-    mode TEXT NOT NULL,
-    booking_date TEXT NOT NULL,
-    slot_time TEXT NOT NULL,
-    name_enc TEXT NOT NULL,
-    phone_enc TEXT NOT NULL,
-    email_enc TEXT NOT NULL,
-    company_enc TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'cancelled')),
-    client_ip_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
+await Promise.all([
+  bookingsCol.createIndex({ ref_id: 1 }, { unique: true }),
+  // Guarantees zero race-condition double bookings for active slots
+  bookingsCol.createIndex(
+    { booking_date: 1, slot_time: 1 },
+    {
+      unique: true,
+      name: 'idx_active_booking_slot',
+      partialFilterExpression: { is_active: true }
+    }
+  ),
+  bookingsCol.createIndex({ booking_date: 1 }),
+  enquiriesCol.createIndex({ ref_id: 1 }, { unique: true }),
+  enquiriesCol.createIndex({ created_at: -1 })
+]);
 
-  -- Guarantees zero race-condition double bookings for active slots
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_active_booking_slot
-    ON bookings(booking_date, slot_time)
-    WHERE status IN ('pending', 'confirmed');
+const dbOps = {
+  async ping() {
+    await db.command({ ping: 1 });
+  },
 
-  CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date);
+  async getBookedSlotsForDate(bookingDate) {
+    return bookingsCol
+      .find(
+        { booking_date: bookingDate, is_active: true },
+        { projection: { _id: 0, slot_time: 1 } }
+      )
+      .toArray();
+  },
 
-  CREATE TABLE IF NOT EXISTS enquiries (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ref_id TEXT NOT NULL UNIQUE,
-    service TEXT NOT NULL,
-    name_enc TEXT NOT NULL,
-    phone_enc TEXT NOT NULL,
-    email_enc TEXT NOT NULL,
-    company_enc TEXT NOT NULL,
-    message_enc TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'reviewed', 'archived')),
-    client_ip_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-`);
+  async insertBooking(data) {
+    return bookingsCol.insertOne({
+      ...data,
+      status: 'pending',
+      is_active: true,
+      created_at: new Date().toISOString()
+    });
+  },
 
-const statements = {
-  getBookedSlotsForDate: db.prepare(`
-    SELECT slot_time FROM bookings
-    WHERE booking_date = ? AND status IN ('pending', 'confirmed')
-  `),
-  insertBooking: db.prepare(`
-    INSERT INTO bookings (
-      ref_id, service, mode, booking_date, slot_time,
-      name_enc, phone_enc, email_enc, company_enc, client_ip_hash
-    ) VALUES (
-      @ref_id, @service, @mode, @booking_date, @slot_time,
-      @name_enc, @phone_enc, @email_enc, @company_enc, @client_ip_hash
-    )
-  `),
-  insertEnquiry: db.prepare(`
-    INSERT INTO enquiries (
-      ref_id, service, name_enc, phone_enc, email_enc, company_enc, message_enc, client_ip_hash
-    ) VALUES (
-      @ref_id, @service, @name_enc, @phone_enc, @email_enc, @company_enc, @message_enc, @client_ip_hash
-    )
-  `),
-  listBookings: db.prepare(`
-    SELECT * FROM bookings ORDER BY booking_date ASC, slot_time ASC LIMIT ? OFFSET ?
-  `),
-  updateBookingStatus: db.prepare(`
-    UPDATE bookings SET status = ? WHERE ref_id = ?
-  `),
-  listEnquiries: db.prepare(`
-    SELECT * FROM enquiries ORDER BY created_at DESC LIMIT ? OFFSET ?
-  `)
+  async insertEnquiry(data) {
+    return enquiriesCol.insertOne({
+      ...data,
+      status: 'new',
+      created_at: new Date().toISOString()
+    });
+  },
+
+  async listBookings(limit, offset) {
+    const docs = await bookingsCol
+      .find({}, { projection: { is_active: 0 } })
+      .sort({ booking_date: 1, slot_time: 1 })
+      .skip(offset)
+      .limit(limit)
+      .toArray();
+    return docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
+  },
+
+  async updateBookingStatus(status, refId) {
+    return bookingsCol.findOneAndUpdate(
+      { ref_id: refId },
+      { $set: { status, is_active: status !== 'cancelled' } },
+      { returnDocument: 'after', projection: { is_active: 0 } }
+    );
+  },
+
+  async listEnquiries(limit, offset) {
+    const docs = await enquiriesCol
+      .find({})
+      .sort({ created_at: -1 })
+      .skip(offset)
+      .limit(limit)
+      .toArray();
+    return docs.map(({ _id, ...rest }) => ({ id: _id.toString(), ...rest }));
+  }
 };
 
 /* =========================================================================
@@ -326,7 +331,8 @@ function answerFromWebsite(rawQuestion) {
     answer: 'I can only answer using information published on Well Bengal Consultancy Services’ website (our 6 practices, 4-stage method, timelines, fees/NDA, case studies, reviews, hours, and Bhadreswar office). For anything beyond the website, book a free 30-minute call or call +91 87776 85339.',
     suggestedService: null
   };
-               }
+}
+
 /* =========================================================================
    5. FASTIFY v5 SERVER + SECURITY PLUGINS
    ========================================================================= */
@@ -344,6 +350,10 @@ const app = Fastify({
       'body.name'
     ]
   }
+});
+
+app.addHook('onClose', async () => {
+  await mongoClient.close();
 });
 
 await app.register(helmet, {
@@ -384,6 +394,21 @@ await app.register(rateLimit, {
    6. IST TIMEZONE HELPERS, SLOT CACHE & ANTI-BOT GUARD
    ========================================================================= */
 const slotCache = new Map();
+const SLOT_CACHE_TTL_MS = 60_000;
+
+function getCachedSlots(dateStr) {
+  const entry = slotCache.get(dateStr);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    slotCache.delete(dateStr);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCachedSlots(dateStr, data) {
+  slotCache.set(dateStr, { data, expiresAt: Date.now() + SLOT_CACHE_TTL_MS });
+}
 
 function getTodayIST() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -442,6 +467,11 @@ const dateQuerySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format')
 });
 
+const paginationQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  offset: z.coerce.number().int().min(0).default(0)
+});
+
 const aiAskSchema = z.object({
   question: z.string().trim().min(1).max(300)
 });
@@ -479,175 +509,188 @@ const adminStatusSchema = z.object({
 });
 
 async function requirePartnerAuth(req, reply) {
-  const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!verifyAdminToken(token)) {
-    return reply.code(401).send({ error: 'UNAUTHORIZED', message: 'Valid partner credentials required.' });
+    return reply.code(401).send({
+      error: 'UNAUTHORIZED',
+      message: 'Valid partner admin token required.'
+    });
   }
 }
 
 /* =========================================================================
-   8. PUBLIC API ROUTES
+   8. API ROUTES
    ========================================================================= */
-app.get('/health', async () => ({
+
+// Root & Health Check
+app.get('/', async () => ({
   status: 'ok',
-  service: 'well-bengal-api',
-  dateIST: getTodayIST()
+  service: 'well-bengal-backend'
 }));
 
-// Fast cached slot availability
-app.get('/api/v1/slots', {
-  config: { rateLimit: { max: 60, timeWindow: '1 minute' } }
-}, async (req, reply) => {
+app.get('/health', async (_req, reply) => {
+  try {
+    await dbOps.ping();
+    return { status: 'ok', database: 'connected', timestamp: new Date().toISOString() };
+  } catch (err) {
+    app.log.error({ err }, 'Database health check failed');
+    return reply.code(503).send({ status: 'degraded', database: 'disconnected' });
+  }
+});
+
+// Available Slots for a Date
+app.get('/api/slots', async (req, reply) => {
   const parsed = dateQuerySchema.safeParse(req.query);
   if (!parsed.success) {
-    return reply.code(400).send({ error: 'INVALID_DATE', details: formatZodIssues(parsed.error) });
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
   }
 
   const { date } = parsed.data;
-  if (date < getTodayIST()) {
-    return reply.code(400).send({ error: 'PAST_DATE', message: 'Cannot book dates in the past.' });
+  const todayIST = getTodayIST();
+
+  if (date < todayIST) {
+    return { date, closed: true, reason: 'Past date', availableSlots: [], bookedSlots: [] };
   }
 
-  const cached = slotCache.get(date);
-  if (cached && cached.expiresAt > Date.now()) {
-    return reply.header('Cache-Control', 'public, max-age=15').send(cached.payload);
+  const allowedSlots = getAllowedSlotsForDate(date);
+  if (allowedSlots.length === 0) {
+    return { date, closed: true, reason: 'Office is closed on Sundays', availableSlots: [], bookedSlots: [] };
   }
 
-  const dow = getDayOfWeekFromISO(date);
-  const allSlots = getAllowedSlotsForDate(date);
-  const bookedSet = new Set(statements.getBookedSlotsForDate.all(date).map(r => r.slot_time));
-  const availableSlots = allSlots.filter(slot => !bookedSet.has(slot));
+  const cached = getCachedSlots(date);
+  if (cached) return cached;
+
+  const bookedRows = await dbOps.getBookedSlotsForDate(date);
+  const bookedSet = new Set(bookedRows.map(r => r.slot_time));
+  const availableSlots = allowedSlots.filter(slot => !bookedSet.has(slot));
 
   const payload = {
     date,
-    closed: dow === 0,
-    hours: dow === 0 ? 'Closed' : dow === 6 ? '10:30–18:00 IST' : '10:30–20:30 IST',
-    availableSlots
+    closed: false,
+    availableSlots,
+    bookedSlots: Array.from(bookedSet)
   };
 
-  slotCache.set(date, { expiresAt: Date.now() + 15_000, payload });
-  return reply.header('Cache-Control', 'public, max-age=15').send(payload);
+  setCachedSlots(date, payload);
+  return payload;
 });
 
-// Grounded AI Q&A
-app.post('/api/v1/ai/ask', {
-  config: { rateLimit: { max: 40, timeWindow: '1 minute' } }
-}, async (req, reply) => {
+// Grounded Website Q&A
+app.post('/api/ai/ask', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req, reply) => {
   const parsed = aiAskSchema.safeParse(req.body);
   if (!parsed.success) {
-    return reply.code(400).send({ error: 'INVALID_QUESTION', message: 'Please enter a concise question.' });
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
   }
-  return reply.send(answerFromWebsite(parsed.data.question));
+  return answerFromWebsite(parsed.data.question);
 });
 
-// Atomic encrypted appointment booking
-app.post('/api/v1/bookings', {
-  config: { rateLimit: { max: 5, timeWindow: '15 minutes' } }
-}, async (req, reply) => {
+// Create Booking
+app.post('/api/bookings', { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (req, reply) => {
   const parsed = bookingSchema.safeParse(req.body);
   if (!parsed.success) {
-    return reply.code(400).send({ error: 'VALIDATION_FAILED', details: formatZodIssues(parsed.error) });
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
   }
 
   const data = parsed.data;
 
-  // Silent honeypot
-  if (data.website_url.trim().length > 0) {
-    return reply.code(201).send({ refId: generateRefId('WB'), status: 'pending' });
+  // Silent honeypot trap for bots
+  if (data.website_url && data.website_url.trim().length > 0) {
+    return reply.code(201).send({
+      refId: generateRefId('WB'),
+      status: 'pending',
+      date: data.date,
+      time: data.time
+    });
   }
 
-  if (!(await verifyTurnstile(data.turnstileToken, req.ip))) {
+  const humanOk = await verifyTurnstile(data.turnstileToken, req.ip);
+  if (!humanOk) {
     return reply.code(403).send({ error: 'BOT_CHECK_FAILED', message: 'Security verification failed.' });
   }
 
   if (data.date < getTodayIST()) {
-    return reply.code(400).send({ error: 'PAST_DATE', message: 'Please choose today or a future date.' });
+    return reply.code(400).send({ error: 'INVALID_DATE', message: 'Cannot book a date in the past.' });
   }
 
   const allowedSlots = getAllowedSlotsForDate(data.date);
-  if (allowedSlots.length === 0) {
-    return reply.code(400).send({ error: 'CLOSED_SUNDAY', message: 'Our Bhadreswar office is closed on Sundays.' });
-  }
   if (!allowedSlots.includes(data.time)) {
-    return reply.code(400).send({ error: 'INVALID_SLOT', message: 'Selected time is outside working hours.' });
+    return reply.code(400).send({ error: 'INVALID_SLOT', message: 'Selected time slot is not available on this day.' });
   }
 
-  const refId = generateRefId('WB');
-
-  try {
-    statements.insertBooking.run({
-      ref_id: refId,
-      service: data.service,
-      mode: data.mode,
-      booking_date: data.date,
-      slot_time: data.time,
-      name_enc: encryptField(data.name),
-      phone_enc: encryptField(data.phone),
-      email_enc: encryptField(data.email),
-      company_enc: encryptField(data.company),
-      client_ip_hash: hashIp(req.ip)
-    });
-  } catch (err) {
-    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-      slotCache.delete(data.date);
-      return reply.code(409).send({
-        error: 'SLOT_TAKEN',
-        message: 'That slot was just reserved by another client. Please choose another time.'
-      });
-    }
-    throw err;
-  }
-
-  slotCache.delete(data.date);
-  notifyPartnerAsync('NEW_BOOKING', {
-    refId,
+  const baseDoc = {
     service: data.service,
     mode: data.mode,
-    date: data.date,
-    time: data.time
-  });
+    booking_date: data.date,
+    slot_time: data.time,
+    name_enc: encryptField(data.name),
+    phone_enc: encryptField(data.phone),
+    email_enc: encryptField(data.email),
+    company_enc: encryptField(data.company),
+    client_ip_hash: hashIp(req.ip)
+  };
 
-  const waText = [
-    'Hello Well Bengal Consultancy Services,',
-    '',
-    `*Appointment Request (${refId})*`,
-    `Practice: ${data.service}`,
-    `Format: ${data.mode}`,
-    `Date: ${data.date}`,
-    `Time: ${data.time} (30-min consultation)`,
-    `Name: ${data.name}`,
-    `Phone: ${data.phone}`
-  ].join('\n');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const refId = generateRefId('WB');
+    try {
+      await dbOps.insertBooking({ ref_id: refId, ...baseDoc });
+      slotCache.delete(data.date);
 
-  return reply.code(201).send({
-    refId,
-    status: 'pending',
-    whatsappUrl: `https://wa.me/918777685339?text=${encodeURIComponent(waText)}`
-  });
+      notifyPartnerAsync('booking_created', {
+        refId,
+        service: data.service,
+        mode: data.mode,
+        date: data.date,
+        time: data.time
+      });
+
+      return reply.code(201).send({
+        refId,
+        status: 'pending',
+        service: data.service,
+        mode: data.mode,
+        date: data.date,
+        time: data.time
+      });
+    } catch (err) {
+      if (err?.code === 11000) {
+        if (err?.keyPattern?.booking_date || err?.message?.includes('idx_active_booking_slot')) {
+          slotCache.delete(data.date);
+          return reply.code(409).send({
+            error: 'SLOT_TAKEN',
+            message: 'This slot was just booked. Please select another time.'
+          });
+        }
+        // ref_id collision — retry with a fresh ID
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  return reply.code(500).send({ error: 'BOOKING_FAILED', message: 'Could not generate a unique booking reference.' });
 });
 
-// Encrypted contact form enquiry
-app.post('/api/v1/enquiries', {
-  config: { rateLimit: { max: 5, timeWindow: '15 minutes' } }
-}, async (req, reply) => {
+// Create Enquiry
+app.post('/api/enquiries', { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (req, reply) => {
   const parsed = enquirySchema.safeParse(req.body);
   if (!parsed.success) {
-    return reply.code(400).send({ error: 'VALIDATION_FAILED', details: formatZodIssues(parsed.error) });
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
   }
 
   const data = parsed.data;
-  if (data.website_url.trim().length > 0) {
-    return reply.code(201).send({ refId: generateRefId('ENQ'), status: 'received' });
+
+  // Silent honeypot trap for bots
+  if (data.website_url && data.website_url.trim().length > 0) {
+    return reply.code(201).send({ refId: generateRefId('ENQ'), status: 'new' });
   }
 
-  if (!(await verifyTurnstile(data.turnstileToken, req.ip))) {
+  const humanOk = await verifyTurnstile(data.turnstileToken, req.ip);
+  if (!humanOk) {
     return reply.code(403).send({ error: 'BOT_CHECK_FAILED', message: 'Security verification failed.' });
   }
 
-  const refId = generateRefId('ENQ');
-  statements.insertEnquiry.run({
-    ref_id: refId,
+  const baseDoc = {
     service: data.service,
     name_enc: encryptField(data.name),
     phone_enc: encryptField(data.phone),
@@ -655,203 +698,139 @@ app.post('/api/v1/enquiries', {
     company_enc: encryptField(data.company),
     message_enc: encryptField(data.message),
     client_ip_hash: hashIp(req.ip)
-  });
+  };
 
-  notifyPartnerAsync('NEW_ENQUIRY', { refId, service: data.service });
-  return reply.code(201).send({ refId, status: 'received' });
-});
-/* =========================================================================
-   9. PROTECTED PARTNER ADMIN ROUTES
-   ========================================================================= */
-app.get('/api/v1/admin/bookings', {
-  preHandler: requirePartnerAuth,
-  config: { rateLimit: { max: 20, timeWindow: '1 minute' } }
-}, async (req) => {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
-  const offset = Math.max(Number(req.query.offset) || 0, 0);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const refId = generateRefId('ENQ');
+    try {
+      await dbOps.insertEnquiry({ ref_id: refId, ...baseDoc });
 
-  return statements.listBookings.all(limit, offset).map(r => ({
-    refId: r.ref_id,
-    service: r.service,
-    mode: r.mode,
-    date: r.booking_date,
-    time: r.slot_time,
-    status: r.status,
-    name: decryptField(r.name_enc),
-    phone: decryptField(r.phone_enc),
-    email: decryptField(r.email_enc),
-    company: decryptField(r.company_enc),
-    createdAt: r.created_at
-  }));
-});
+      notifyPartnerAsync('enquiry_created', {
+        refId,
+        service: data.service
+      });
 
-app.patch('/api/v1/admin/bookings/:refId', {
-  preHandler: requirePartnerAuth,
-  config: { rateLimit: { max: 20, timeWindow: '1 minute' } }
-}, async (req, reply) => {
-  const paramsParsed = refParamSchema.safeParse(req.params);
-  if (!paramsParsed.success) {
-    return reply.code(400).send({ error: 'INVALID_REF_ID' });
+      return reply.code(201).send({
+        refId,
+        status: 'new',
+        service: data.service
+      });
+    } catch (err) {
+      if (err?.code === 11000) continue;
+      throw err;
+    }
   }
+
+  return reply.code(500).send({ error: 'ENQUIRY_FAILED', message: 'Could not save enquiry.' });
+});
+
+// Admin: List Bookings (decrypted)
+app.get('/api/admin/bookings', { preHandler: requirePartnerAuth }, async (req, reply) => {
+  const parsed = paginationQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
+  }
+
+  const { limit, offset } = parsed.data;
+  const rows = await dbOps.listBookings(limit, offset);
+
+  const bookings = rows.map(row => ({
+    id: row.id,
+    refId: row.ref_id,
+    service: row.service,
+    mode: row.mode,
+    date: row.booking_date,
+    time: row.slot_time,
+    name: decryptField(row.name_enc),
+    phone: decryptField(row.phone_enc),
+    email: decryptField(row.email_enc),
+    company: decryptField(row.company_enc),
+    status: row.status,
+    createdAt: row.created_at
+  }));
+
+  return { bookings, limit, offset };
+});
+
+// Admin: Update Booking Status
+app.patch('/api/admin/bookings/:refId', { preHandler: requirePartnerAuth }, async (req, reply) => {
+  const paramParsed = refParamSchema.safeParse(req.params);
+  if (!paramParsed.success) {
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(paramParsed.error) });
+  }
+
   const bodyParsed = adminStatusSchema.safeParse(req.body);
   if (!bodyParsed.success) {
-    return reply.code(400).send({ error: 'INVALID_STATUS' });
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(bodyParsed.error) });
   }
 
-  const result = statements.updateBookingStatus.run(bodyParsed.data.status, paramsParsed.data.refId);
-  if (result.changes === 0) {
-    return reply.code(404).send({ error: 'NOT_FOUND' });
+  try {
+    const updated = await dbOps.updateBookingStatus(bodyParsed.data.status, paramParsed.data.refId);
+    if (!updated) {
+      return reply.code(404).send({ error: 'NOT_FOUND', message: 'Booking not found.' });
+    }
+
+    slotCache.delete(updated.booking_date);
+    return { refId: updated.ref_id, status: updated.status };
+  } catch (err) {
+    if (err?.code === 11000) {
+      return reply.code(409).send({
+        error: 'SLOT_TAKEN',
+        message: 'Cannot reactivate this booking because another active booking holds the same slot.'
+      });
+    }
+    throw err;
   }
-  slotCache.clear();
-  return { refId: paramsParsed.data.refId, status: bodyParsed.data.status };
 });
 
-app.get('/api/v1/admin/enquiries', {
-  preHandler: requirePartnerAuth,
-  config: { rateLimit: { max: 20, timeWindow: '1 minute' } }
-}, async (req) => {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
-  const offset = Math.max(Number(req.query.offset) || 0, 0);
+// Admin: List Enquiries (decrypted)
+app.get('/api/admin/enquiries', { preHandler: requirePartnerAuth }, async (req, reply) => {
+  const parsed = paginationQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return reply.code(400).send({ error: 'VALIDATION_ERROR', details: formatZodIssues(parsed.error) });
+  }
 
-  return statements.listEnquiries.all(limit, offset).map(r => ({
-    refId: r.ref_id,
-    service: r.service,
-    status: r.status,
-    name: decryptField(r.name_enc),
-    phone: decryptField(r.phone_enc),
-    email: decryptField(r.email_enc),
-    company: decryptField(r.company_enc),
-    message: decryptField(r.message_enc),
-    createdAt: r.created_at
+  const { limit, offset } = parsed.data;
+  const rows = await dbOps.listEnquiries(limit, offset);
+
+  const enquiries = rows.map(row => ({
+    id: row.id,
+    refId: row.ref_id,
+    service: row.service,
+    name: decryptField(row.name_enc),
+    phone: decryptField(row.phone_enc),
+    email: decryptField(row.email_enc),
+    company: decryptField(row.company_enc),
+    message: decryptField(row.message_enc),
+    status: row.status,
+    createdAt: row.created_at
   }));
+
+  return { enquiries, limit, offset };
 });
 
 /* =========================================================================
-   9B. MOBILE-FRIENDLY PARTNER ADMIN PAGE (/admin)
+   9. START SERVER & GRACEFUL SHUTDOWN
    ========================================================================= */
-app.get('/admin', async (_req, reply) => {
-  reply
-    .header(
-      'Content-Security-Policy',
-      "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
-    )
-    .type('text/html; charset=utf-8')
-    .send(`<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Well Bengal · Partner Desk</title>
-<style>
-  body { font-family: system-ui, sans-serif; background: #091622; color: #F3EFE6; margin: 0; padding: 16px; }
-  h1 { font-size: 1.25rem; color: #C49E57; margin: 0 0 12px; }
-  .box { background: #0E1F2F; border: 1px solid rgba(255,255,255,0.12); padding: 14px; border-radius: 8px; margin-bottom: 14px; }
-  input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #C49E57; background: #091622; color: #fff; border-radius: 6px; font-size: 16px; margin-bottom: 10px; }
-  button, a.btn { display: inline-block; padding: 10px 14px; border: none; border-radius: 6px; font-weight: 600; font-size: 0.85rem; text-decoration: none; cursor: pointer; }
-  .gold { background: #C49E57; color: #091622; }
-  .dark { background: #1A3147; color: #F3EFE6; }
-  .red { background: #7F1D1D; color: #FEE2E2; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .card { background: #0E1F2F; border-left: 3px solid #C49E57; padding: 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5; }
-  .meta { color: #98AAB9; font-size: 0.8rem; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; text-transform: uppercase; background: #1A3147; color: #C49E57; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-</style>
-</head>
-<body>
-  <h1>Well Bengal · Database Viewer</h1>
-  <div id="loginBox" class="box">
-    <input id="keyInput" type="password" placeholder="Paste PARTNER_ADMIN_KEY" />
-    <button class="gold" style="width:100%" onclick="unlock()">Open Database</button>
-    <p id="err" style="color:#FCA5A5;font-size:0.85rem;margin:8px 0 0;"></p>
-  </div>
-
-  <div id="panel" style="display:none;">
-    <div class="tabs">
-      <button class="gold" onclick="loadData('bookings')">Bookings</button>
-      <button class="dark" onclick="loadData('enquiries')">Enquiries</button>
-      <button class="dark" onclick="loadData(currentTab)">Refresh</button>
-    </div>
-    <div id="list"></div>
-  </div>
-
-<script>
-  let adminKey = '';
-  let currentTab = 'bookings';
-
-  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-
-  async function unlock() {
-    adminKey = document.getElementById('keyInput').value.trim();
-    document.getElementById('err').textContent = '';
-    const ok = await loadData('bookings');
-    if (ok) {
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-    } else {
-      document.getElementById('err').textContent = 'Invalid PARTNER_ADMIN_KEY.';
-    }
-  }
-
-  async function loadData(tab) {
-    currentTab = tab;
-    const res = await fetch('/api/v1/admin/' + tab, {
-      headers: { Authorization: 'Bearer ' + adminKey }
-    });
-    if (!res.ok) return false;
-    const rows = await res.json();
-    const list = document.getElementById('list');
-
-    if (!rows.length) {
-      list.innerHTML = '<div class="box">No ' + tab + ' saved yet.</div>';
-      return true;
-    }
-
-    list.innerHTML = rows.map(r => tab === 'bookings' ? \`
-      <div class="card">
-        <div><strong>\${esc(r.refId)}</strong> · <span class="badge">\${esc(r.status)}</span></div>
-        <div><strong>\${esc(r.date)} at \${esc(r.time)}</strong> (\${esc(r.mode)})</div>
-        <div>Practice: \${esc(r.service)}</div>
-        <div>Client: \${esc(r.name)} · \${esc(r.phone)}</div>
-        <div class="meta">\${esc(r.email)} · \${esc(r.company)}</div>
-        <div class="actions">
-          <button class="gold" onclick="setStatus('\${esc(r.refId)}','confirmed')">Confirm</button>
-          <button class="red" onclick="setStatus('\${esc(r.refId)}','cancelled')">Cancel Slot</button>
-          <a class="btn dark" href="tel:\${esc(r.phone)}">Call</a>
-        </div>
-      </div>\` : \`
-      <div class="card">
-        <div><strong>\${esc(r.refId)}</strong> · \${esc(r.service)}</div>
-        <div>Client: \${esc(r.name)} · \${esc(r.phone)}</div>
-        <div class="meta">\${esc(r.email)} · \${esc(r.company)}</div>
-        <div style="margin-top:6px;">\${esc(r.message)}</div>
-      </div>\`
-    ).join('');
-    return true;
-  }
-
-  async function setStatus(refId, status) {
-    await fetch('/api/v1/admin/bookings/' + encodeURIComponent(refId), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminKey },
-      body: JSON.stringify({ status })
-    });
-    loadData('bookings');
-  }
-</script>
-</body>
-</html>`);
-});
-/* =========================================================================
-   10. GRACEFUL SHUTDOWN & STARTUP
-   ========================================================================= */
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, async () => {
-    app.log.info(`Shutting down gracefully on ${signal}...`);
+const shutdown = async signal => {
+  app.log.info({ signal }, 'Shutting down server...');
+  try {
     await app.close();
-    db.close();
     process.exit(0);
-  });
-}
+  } catch (err) {
+    app.log.error({ err }, 'Error during shutdown');
+    process.exit(1);
+  }
+};
 
-await app.listen({ host: config.HOST, port: config.PORT });
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+try {
+  await app.listen({ host: config.HOST, port: config.PORT });
+  app.log.info(`Server listening on http://${config.HOST}:${config.PORT}`);
+} catch (err) {
+  app.log.error({ err }, 'Failed to start server');
+  await mongoClient.close();
+  process.exit(1);
+     }
