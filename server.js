@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
@@ -357,14 +359,10 @@ app.addHook('onClose', async () => {
 });
 
 await app.register(helmet, {
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'none'"],
-      frameAncestors: ["'none'"]
-    }
-  },
+  contentSecurityPolicy: false,
   hsts: { maxAge: 31536000, includeSubDomains: true, preload: true }
 });
+
 
 await app.register(cors, {
   origin: (origin, cb) => {
@@ -524,10 +522,23 @@ async function requirePartnerAuth(req, reply) {
    ========================================================================= */
 
 // Root & Health Check
-app.get('/', async () => ({
-  status: 'ok',
-  service: 'well-bengal-backend'
-}));
+const htmlCandidates = [
+  path.resolve(process.cwd(), 'index.html'),
+  path.resolve(process.cwd(), 'public', 'index.html'),
+  path.resolve(process.cwd(), 'frontend', 'index.html')
+];
+const indexHtmlPath = htmlCandidates.find(p => fs.existsSync(p));
+const indexHtml = indexHtmlPath ? fs.readFileSync(indexHtmlPath, 'utf8') : null;
+
+app.get('/', async (_req, reply) => {
+  if (!indexHtml) {
+    return reply.code(404).send({
+      error: 'INDEX_NOT_FOUND',
+      message: 'index.html was not found in the root, /public, or /frontend folder.'
+    });
+  }
+  return reply.type('text/html; charset=utf-8').send(indexHtml);
+});
 
 app.get('/health', async (_req, reply) => {
   try {
