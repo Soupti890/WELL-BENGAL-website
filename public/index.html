@@ -2789,8 +2789,6 @@
       ].join('\n');
 
       const waUrl = `https://wa.me/${SITE_DATA.whatsapp}?text=${encodeURIComponent(waText)}`;
-      const gcalUrl = buildGoogleCalendarUrl(record);
-
       appendMessage(
         'bot',
         `Your consultation has been saved. Remember: we sign an <strong>NDA before the first data request</strong>, and a partner confirms within one business day.
@@ -2861,29 +2859,6 @@
         .replace(/\r?\n/g, '\\n')
         .replace(/,/g, '\\,')
         .replace(/;/g, '\\;');
-    }
-    function buildGoogleCalendarUrl(record) {
-      const { h, min } = parseSlotTo24h(record.time);
-      const startH = String(h).padStart(2, '0');
-      const startM = String(min).padStart(2, '0');
-
-      const startDate = new Date(`${record.date}T${startH}:${startM}:00+05:30`);
-      const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
-      const toGCalUTC = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-
-      const location = record.mode.includes('Office')
-        ? SITE_DATA.address
-        : 'Phone / Video Call';
-
-      const params = new URLSearchParams({
-        action: 'TEMPLATE',
-        text: `Consultation - Well Bengal Consultancy Services (${record.service})`,
-        dates: `${toGCalUTC(startDate)}/${toGCalUTC(endDate)}`,
-        details: `Ref: ${record.refId}\nPractice: ${record.service}\nFormat: ${record.mode}\nPhone: ${SITE_DATA.phone}`,
-        location
-      });
-
-      return `https://calendar.google.com/calendar/render?${params.toString()}`;
     }
   
     function downloadICS(record) {
