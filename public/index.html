@@ -2011,7 +2011,7 @@
     </form>
   </aside>
 <script>
-    /* ---------- 0. SITE DATA & BACKEND API CONFIGURATION ---------- */
+   /* ---------- 0. SITE DATA & BACKEND API CONFIGURATION ---------- */
     const API_BASE = window.location.hostname.endsWith('.onrender.com')
       ? ''
       : 'https://wellbengalconsultancyservice.onrender.com';
@@ -2139,7 +2139,6 @@
     }
     observeVisibleElements();
 
-    // Highlight current weekday in Contact Hours table
     (function highlightToday() {
       const today = new Date().getDay();
       const row = document.querySelector(`#hoursTable tr[data-day="${today}"]`);
@@ -2149,7 +2148,6 @@
       }
     })();
 
-    // Contact form -> Save to MongoDB via backend + WhatsApp link
     async function submitConsultationForm(e) {
       e.preventDefault();
       const form = e.target;
@@ -2242,8 +2240,7 @@
 
       window.open(waUrl, '_blank', 'noopener');
     }
-
-    /* ---------- 2. GROUNDED WEBSITE KNOWLEDGE BASE ---------- */
+ /* ---------- 2. GROUNDED WEBSITE KNOWLEDGE BASE ---------- */
     const QA_KB = [
       {
         keywords: ["corporate strategy", "market entry", "competitive positioning", "portfolio", "growth strategy", "roadmap", "capture share"],
@@ -2338,10 +2335,17 @@
     let bookingState = null;
 
     function toggleAgent() {
+      const widget = document.getElementById('aiWidget');
+      if (!widget) return;
       agentOpen = !agentOpen;
-      document.getElementById('aiWidget').classList.toggle('open', agentOpen);
+      widget.classList.toggle('open', agentOpen);
       if (agentOpen && !agentInitialized) initAgentGreeting();
-      if (agentOpen) setTimeout(() => document.getElementById('aiInput').focus(), 180);
+      if (agentOpen) {
+        setTimeout(() => {
+          const input = document.getElementById('aiInput');
+          if (input) input.focus();
+        }, 180);
+      }
     }
 
     function openAgentForBooking(prefillService) {
@@ -2724,7 +2728,7 @@
       }
     }
 
-  async function finalizeBooking(data) {
+    async function finalizeBooking(data) {
       const loader = showTypingLoader();
 
       let refId = '';
@@ -2789,7 +2793,9 @@
       ].join('\n');
 
       const waUrl = `https://wa.me/${SITE_DATA.whatsapp}?text=${encodeURIComponent(waText)}`;
-      appendMessage(
+      const gcalUrl = buildGoogleCalendarUrl(record);
+  
+  appendMessage(
         'bot',
         `Your consultation has been saved. Remember: we sign an <strong>NDA before the first data request</strong>, and a partner confirms within one business day.
         <div class="ai-booking-card">
@@ -2800,6 +2806,7 @@
           <div><strong>Name:</strong> ${escapeHtml(data.name)} (${escapeHtml(data.phone)})</div>
           <div class="ai-action-row">
             <a class="ai-mini-btn gold" target="_blank" rel="noopener" href="${waUrl}">Send via WhatsApp &rarr;</a>
+            <a class="ai-mini-btn" target="_blank" rel="noopener" href="${gcalUrl}">Add to Google Calendar</a>
             <button type="button" class="ai-mini-btn" onclick="downloadICSByRef('${escapeHtml(refId)}')">Save .ics Invite</button>
           </div>
         </div>`,
@@ -2809,13 +2816,7 @@
         ]
       );
     }
-          <div class="ai-action-row">
-            <a class="ai-mini-btn gold" target="_blank" rel="noopener" href="${waUrl}">Send via WhatsApp &rarr;</a>
-            <a class="ai-mini-btn" target="_blank" rel="noopener" href="${gcalUrl}">Add to Google Calendar</a>
-            <button type="button" class="ai-mini-btn" onclick="downloadICSByRef('${escapeHtml(refId)}')">Save .ics Invite</button>
-          </div>
-        </div>
-  }
+
     function showSavedBookings() {
       const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
       if (saved.length === 0) {
@@ -2833,7 +2834,7 @@
     }
 
     function parseSlotTo24h(slotStr) {
-      const m = slotStr.match(/(\d{2}):(\d{2})\s*(AM|PM)/i);
+      const m = slotStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
       if (!m) return { h: 11, min: 0 };
       let h = parseInt(m[1], 10);
       const min = parseInt(m[2], 10);
@@ -2843,13 +2844,7 @@
       return { h, min };
     }
 
-    function downloadICSByRef(refId) {
-      const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
-      const record = saved.find(b => b.refId === refId);
-      if (record) downloadICS(record);
-    }
-  
-     function formatICSDateUTC(dateObj) {
+    function formatICSDateUTC(dateObj) {
       return dateObj.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     }
 
@@ -2860,13 +2855,41 @@
         .replace(/,/g, '\\,')
         .replace(/;/g, '\\;');
     }
-  
+
+    function buildGoogleCalendarUrl(record) {
+      const { h, min } = parseSlotTo24h(record.time);
+      const startH = String(h).padStart(2, '0');
+      const startM = String(min).padStart(2, '0');
+
+      const startDate = new Date(`${record.date}T${startH}:${startM}:00+05:30`);
+      const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
+
+      const location = record.mode.includes('Office')
+        ? SITE_DATA.address
+        : 'Phone / Video Call';
+
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `Consultation - Well Bengal Consultancy Services (${record.service})`,
+        dates: `${formatICSDateUTC(startDate)}/${formatICSDateUTC(endDate)}`,
+        details: `Ref: ${record.refId}\nPractice: ${record.service}\nFormat: ${record.mode}\nPhone: ${SITE_DATA.phone}`,
+        location
+      });
+
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function downloadICSByRef(refId) {
+      const saved = JSON.parse(localStorage.getItem('wb_appointments') || '[]');
+      const record = saved.find(b => b.refId === refId);
+      if (record) downloadICS(record);
+    }
+
     function downloadICS(record) {
       const { h, min } = parseSlotTo24h(record.time);
       const startH = String(h).padStart(2, '0');
       const startM = String(min).padStart(2, '0');
 
-      // Convert IST (+05:30) booking slot to UTC so every calendar app shows the exact right time
       const startDate = new Date(`${record.date}T${startH}:${startM}:00+05:30`);
       const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
 
@@ -2905,7 +2928,7 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-  
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
